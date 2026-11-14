@@ -19,31 +19,31 @@
 @php
     $companyKey = $company?->api_key ?? request('api_key', '');
     $unitName = $company?->name ?? 'DARIV Waterproofing';
-    $heroGradient = 'from-violet-600 via-indigo-600 to-slate-900';
+    $heroGradient = 'from-[#D8210B] via-[#263049] to-[#14181F]';
 @endphp
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-violet-500 selection:text-white">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-[#D8210B] selection:text-white">
 
     <!-- Mock Navigation Header -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="h-8 w-8 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-xs">
+                <div class="h-8 w-8 rounded-xl bg-gradient-to-tr from-[#D8210B] to-[#EE4E56] flex items-center justify-center text-white font-black text-sm shadow-xs">
                     {{ strtoupper(substr($unitName, 0, 1)) }}
                 </div>
                 <div>
                     <div class="text-sm font-black tracking-tight text-slate-900">{{ $unitName }}</div>
-                    <div class="text-[9px] font-bold text-violet-600 uppercase tracking-wider">Premium Waterproofing</div>
+                    <div class="text-[9px] font-bold text-[#D8210B] uppercase tracking-wider">Premium Waterproofing</div>
                 </div>
             </div>
 
             <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="#services" class="hover:text-violet-600 transition">Services</a>
-                <a href="#about" class="hover:text-violet-600 transition">About Us</a>
-                <a href="#reviews" class="hover:text-violet-600 transition">Reviews</a>
-                <a href="#contact" class="hover:text-violet-600 transition">Contact</a>
+                <a href="#services" class="hover:text-[#D8210B] transition">Services</a>
+                <a href="#about" class="hover:text-[#D8210B] transition">About Us</a>
+                <a href="#reviews" class="hover:text-[#D8210B] transition">Reviews</a>
+                <a href="#contact" class="hover:text-[#D8210B] transition">Contact</a>
             </nav>
 
-            <a href="#contact" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-violet-600 transition duration-200">
+            <a href="#contact" class="inline-flex items-center gap-1.5 rounded-xl bg-[#263049] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#D8210B] transition duration-200">
                 <span>Book Inspection</span>
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -59,11 +59,11 @@
             <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
             <div class="relative max-w-3xl mx-auto space-y-4">
                 <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ring-1 ring-white/20">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#F2D742] animate-pulse"></span>
                     Certified Waterproofing Specialists
                 </div>
                 <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                    Long-Lasting Roof Deck & Concrete Waterproofing
+                    Long-Lasting Roof Deck &amp; Concrete Waterproofing
                 </h1>
                 <p class="text-xs sm:text-sm text-white/80 max-w-xl mx-auto leading-relaxed">
                     Protect your home and commercial building against leaks, rainwater intrusion, and moisture damage with our multi-layer membrane technology.
@@ -72,7 +72,7 @@
                     <a href="#contact" class="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-md hover:bg-slate-100 transition">
                         Get Instant Free Quote
                     </a>
-                    <button type="button" onclick="window.parent.postMessage({ action: 'triggerChat' }, '*')" class="rounded-xl bg-white/15 border border-white/20 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/25 transition flex items-center gap-2">
+                    <button type="button" onclick="window.parent.postMessage({ action: 'triggerChat' }, '*')" class="rounded-xl bg-[#D8210B] border border-white/20 px-4 py-2.5 text-xs font-bold text-white hover:bg-[#EE4E56] transition flex items-center gap-2 shadow-sm">
                         <span>💬 Chat with AI Assistant</span>
                     </button>
                 </div>
@@ -91,11 +91,11 @@
                     <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Completed Projects</div>
                 </div>
                 <div class="p-2">
-                    <div class="text-lg font-black text-slate-900">10-Year</div>
+                    <div class="text-lg font-black text-[#D8210B]">10-Year</div>
                     <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Warranty Guarantee</div>
                 </div>
                 <div class="p-2">
-                    <div class="text-lg font-black text-slate-900">100%</div>
+                    <div class="text-lg font-black text-emerald-600">100%</div>
                     <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Satisfaction Rate</div>
                 </div>
             </div>
@@ -104,13 +104,13 @@
         <!-- Services Section -->
         <section id="services" class="max-w-5xl mx-auto px-4 py-10">
             <div class="text-center max-w-md mx-auto mb-8">
-                <span class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Our Solutions</span>
+                <span class="text-[10px] font-bold text-[#D8210B] uppercase tracking-wider">Our Solutions</span>
                 <h2 class="text-xl font-black text-slate-900 tracking-tight mt-1">Specialized Waterproofing Services</h2>
             </div>
 
             <div class="grid sm:grid-cols-3 gap-4">
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-violet-300 hover:shadow-md transition">
-                    <div class="h-10 w-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg mb-3">
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-[#D8210B]/50 hover:shadow-md transition">
+                    <div class="h-10 w-10 rounded-xl bg-red-50 text-[#D8210B] flex items-center justify-center text-lg mb-3">
                         🏢
                     </div>
                     <h3 class="text-sm font-bold text-slate-900">Roof Deck Sealing</h3>
@@ -119,21 +119,21 @@
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-violet-300 hover:shadow-md transition">
-                    <div class="h-10 w-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-3">
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-[#D8210B]/50 hover:shadow-md transition">
+                    <div class="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3">
                         🚿
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900">Bathroom & Wet Areas</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Bathroom &amp; Wet Areas</h3>
                     <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                         Under-tile cementitious barrier waterproofing for residential restrooms, kitchens, and laundry zones.
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-violet-300 hover:shadow-md transition">
-                    <div class="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3">
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-[#D8210B]/50 hover:shadow-md transition">
+                    <div class="h-10 w-10 rounded-xl bg-slate-100 text-[#263049] flex items-center justify-center text-lg mb-3">
                         🏗️
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900">Basement & Foundation</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Basement &amp; Foundation</h3>
                     <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                         Negative and positive side crystalline waterproofing preventing subterranean water seepage and soil pressure leaks.
                     </p>
@@ -145,13 +145,13 @@
         <section id="reviews" class="bg-white border-y border-slate-200/80 py-10 px-4">
             <div class="max-w-5xl mx-auto">
                 <div class="text-center max-w-md mx-auto mb-8">
-                    <span class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Testimonials</span>
+                    <span class="text-[10px] font-bold text-[#D8210B] uppercase tracking-wider">Testimonials</span>
                     <h2 class="text-xl font-black text-slate-900 tracking-tight mt-1">What Our Clients Say</h2>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
-                        <div class="flex text-amber-400 text-xs mb-2">★★★★★</div>
+                        <div class="flex text-[#F2D742] text-xs mb-2">★★★★★</div>
                         <p class="text-xs text-slate-600 leading-relaxed italic">
                             "DARIV completely resolved our severe roof deck leak that three previous contractors couldn't fix. Fast, clean, and professional team!"
                         </p>
@@ -159,7 +159,7 @@
                     </div>
 
                     <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
-                        <div class="flex text-amber-400 text-xs mb-2">★★★★★</div>
+                        <div class="flex text-[#F2D742] text-xs mb-2">★★★★★</div>
                         <p class="text-xs text-slate-600 leading-relaxed italic">
                             "Excellent warranty coverage and super responsive customer support. The live chat system gave me instant answers and an inspection schedule right away."
                         </p>
@@ -171,21 +171,21 @@
 
         <!-- Mock Contact / Booking Form -->
         <section id="contact" class="max-w-5xl mx-auto px-4 py-10">
-            <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-10 relative overflow-hidden">
+            <div class="rounded-3xl bg-[#263049] text-white p-6 sm:p-10 relative overflow-hidden">
                 <div class="relative max-w-xl">
-                    <span class="text-[10px] font-bold text-violet-400 uppercase tracking-wider">Free Site Evaluation</span>
+                    <span class="text-[10px] font-bold text-[#F2D742] uppercase tracking-wider">Free Site Evaluation</span>
                     <h2 class="text-2xl font-black tracking-tight mt-1">Book a Waterproofing Inspection</h2>
-                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
                         Leave your contact info or click the chat bubble in the bottom right corner to speak with our AI consultant directly!
                     </p>
 
                     <form onsubmit="event.preventDefault(); alert('Inspection inquiry submitted! In production, our team or AI bot follows up immediately.');" class="mt-5 space-y-3">
                         <div class="grid sm:grid-cols-2 gap-3">
-                            <input type="text" placeholder="Your Name" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" required>
-                            <input type="tel" placeholder="Mobile Number" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" required>
+                            <input type="text" placeholder="Your Name" class="w-full rounded-xl bg-slate-800/80 border border-slate-600 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#D8210B]" required>
+                            <input type="tel" placeholder="Mobile Number" class="w-full rounded-xl bg-slate-800/80 border border-slate-600 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#D8210B]" required>
                         </div>
-                        <input type="text" placeholder="Project Location (e.g. Cebu City)" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" required>
-                        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 text-xs font-bold text-white shadow-md hover:from-violet-500 hover:to-indigo-500 transition">
+                        <input type="text" placeholder="Project Location (e.g. Cebu City)" class="w-full rounded-xl bg-slate-800/80 border border-slate-600 px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#D8210B]" required>
+                        <button type="submit" class="w-full rounded-xl bg-[#D8210B] hover:bg-[#EE4E56] py-3 text-xs font-bold text-white shadow-md transition">
                             Schedule Free On-Site Inspection
                         </button>
                     </form>

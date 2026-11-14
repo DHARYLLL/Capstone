@@ -59,6 +59,13 @@
             0%, 80%, 100% { transform: scale(0); }
             40% { transform: scale(1); }
         }
+
+        /* Prevent auto-zoom on iOS inputs */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
 @php
@@ -88,10 +95,10 @@
         $suggestions = ["Bathroom sealing cost", "Tile regrouting rates", "Do you offer free estimates?", "Talk to a human"];
     }
 @endphp
-<body class="bg-transparent font-sans text-gray-800 antialiased h-screen flex flex-col justify-end overflow-hidden">
+<body class="bg-transparent font-sans text-gray-800 antialiased h-screen h-[100dvh] flex flex-col justify-end overflow-hidden">
 
     <!-- Chat Container -->
-    <div class="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl border border-gray-100 rounded-t-3xl md:rounded-3xl">
+    <div class="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl border border-gray-100 rounded-none sm:rounded-t-3xl md:rounded-3xl">
         
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 text-white shadow-sm" style="background: linear-gradient(135deg, {{ $color }}, #1e293b);">

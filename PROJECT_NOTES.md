@@ -399,4 +399,21 @@ php artisan test
    - Modernized the PDF/CSV drag-and-drop zone with dark dashed border and high-contrast hover feedback.
    - Refactored 4 KPI stat cards (*Queued*, *Processing*, *Indexed*, *Total Records*) to use the horizontal media-object layout matching the dashboard.
    - Restyled the Ingestion Pipeline Monitor and Indexed Knowledge Explorer (Card & Table views, Search bar, BU filter select, Modals).
+4. **Reporting & Analytics (`/admin/analytics`)**:
+   - Built with the dark theme palette (`#14181F`, `#1A1F29`, `#232934`, text `#F0EDE8`).
+   - Top 4 KPI metric cards aligned with the horizontal media-object layout (`flex items-center gap-3.5`).
+   - Dark-adapted Chart.js visual telemetry for query volumes, fulfillment ratio doughnut, and intent clusters.
+5. **Live Chat & Queue Console (`/admin/chat` & `/staff/chat`)**:
+   - Migrated both Administrator and Staff operator desks to the `#14181F` / `#1A1F29` / `#232934` design system.
+   - Darkened the 3-column triage workbench (Queue search & tickets, live chat stream with `#D8210B` brand bubbles, customer dossier).
+6. **Activity & Ingestion Logs (`/admin/logs`)**:
+   - Applied dark theme palette to the audit ledger header, live status indicator, and filter pills.
+   - Refactored top 4 metrics to the horizontal media-object format with numbers positioned beside icons.
+   - Updated audit table and log inspection modal to dark-styled components.
+7. **Staff & Permissions (`/admin/staff`)**:
+   - Migrated header, 4-status metrics strip, and team directory table to `#14181F` and `#1A1F29` with `#232934` borders.
+   - Restyled Add and Edit staff member dialog modals to dark surfaces with `#D8210B` brand action buttons.
+8. **Account Settings (`/admin/settings` & `/staff/settings`)**:
+   - Fully restyled Profile Information and Security & Password cards to `#14181F` with dark form inputs (`#1A1F29`), strength meter, and primary save buttons.
+
 
