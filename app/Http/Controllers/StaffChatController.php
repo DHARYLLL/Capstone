@@ -24,13 +24,36 @@ class StaffChatController extends Controller
     {
         $this->touchLastSeen();
         $sessions = ChatSession::query()
-            ->with(['assignedUser:id,name', 'businessUnit:id,name'])
+            ->with(['assignedUser:id,name', 'lastMessage'])
             ->where('company_id', Auth::user()->company_id)
             ->whereIn('status', ['waiting', 'human_active'])
             ->latest('updated_at')
-            ->get();
+            ->get()
+            ->map(static fn (ChatSession $session): array => [
+                'id' => $session->id,
+                'customer_name' => $session->user_identifier ?: 'Guest Customer',
+                'latest_message' => $session->lastMessage?->message_text ?? 'No messages yet.',
+                'status' => $session->status === 'waiting' ? 'waiting' : 'active',
+                'raw_status' => $session->status,
+                'assigned_user_id' => $session->assigned_user_id,
+                'assigned_user_name' => $session->assignedUser?->name,
+                'updated_at' => $session->updated_at?->toIso8601String(),
+            ]);
 
-        return response()->json(['data' => $sessions]);
+        $companyId = Auth::user()->company_id;
+
+        return response()->json([
+            'data' => $sessions,
+            'pending_count' => ChatSession::query()
+                ->where('company_id', $companyId)
+                ->where('status', 'waiting')
+                ->count(),
+            'active_count' => ChatSession::query()
+                ->where('company_id', $companyId)
+                ->where('status', 'human_active')
+                ->whereNotNull('assigned_user_id')
+                ->count(),
+        ]);
     }
 
     public function pendingCount(): JsonResponse

@@ -228,10 +228,10 @@
     <script>
         const chatRoutes = {
             sessions: @json(route('staff.chats.index')),
-            messages: @json(route('staff.chats.messages', ['session' => '__SESSION__'])),
-            claim: @json(route('staff.chats.claim', ['session' => '__SESSION__'])),
-            resolve: @json(route('staff.chats.resolve', ['session' => '__SESSION__'])),
-            typing: @json(route('staff.chats.typing', ['session' => '__SESSION__']))
+            messages: @json(route('staff.chats.messages', ['sessionId' => '__SESSION__'])),
+            claim: @json(route('staff.chats.claim', ['sessionId' => '__SESSION__'])),
+            resolve: @json(route('staff.chats.resolve', ['sessionId' => '__SESSION__'])),
+            typing: @json(route('staff.chats.typing', ['sessionId' => '__SESSION__']))
         };
 
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';

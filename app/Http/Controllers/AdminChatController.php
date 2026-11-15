@@ -104,8 +104,8 @@ class AdminChatController extends Controller
                 'user_id' => $user?->id,
                 'user_role' => $user?->role,
                 'user_company_id' => $user?->company_id,
-                'session_company_id' => $session->company_id,
-                'session_business_unit_id' => $session->business_unit_id,
+                'session_company_id' => $session?->company_id,
+                'session_business_unit_id' => $session?->business_unit_id,
             ]);
 
             throw $exception;
