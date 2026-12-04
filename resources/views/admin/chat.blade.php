@@ -192,6 +192,10 @@
                                 <span class="text-[#6B7280]">Assigned To:</span>
                                 <span class="font-semibold text-[#EE4E56]" id="dossier-operator">Unassigned</span>
                             </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[#6B7280]">Detected Intent:</span>
+                                <span class="rounded-full border border-[#232934] bg-[#14181F] px-2 py-0.5 text-[10px] font-bold text-[#9AA0AB]" id="dossier-intent">Unclassified</span>
+                            </div>
                         </div>
 
                         <!-- AI Context Card -->
@@ -470,6 +474,11 @@
         function renderTimeline(messages = []) {
             const timeline = document.getElementById('chat-timeline');
             timeline.innerHTML = '';
+            const latestIntent = [...messages].reverse().find(m => m.intent)?.intent;
+            const dossierIntent = document.getElementById('dossier-intent');
+            if (dossierIntent) {
+                dossierIntent.textContent = latestIntent || 'Unclassified';
+            }
             messages.forEach(message => {
                 const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 const sender = message.sender_type;
@@ -504,12 +513,20 @@
                     element.innerHTML = `
                         <div class="h-7 w-7 rounded-lg bg-[#232934] text-[#F0EDE8] flex items-center justify-center text-xs font-bold shrink-0 border border-[#2B313D]">CL</div>
                         <div class="bg-[#1A1F29] border border-[#232934] p-3.5 rounded-2xl rounded-tl-xs text-xs text-[#F0EDE8] leading-relaxed">
-                            <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#9AA0AB] mb-1">Customer</p>
+                            <div class="flex items-center gap-2 mb-1">
+                                <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#9AA0AB]">Customer</p>
+                                <span class="intent-badge hidden rounded-full border border-[#D8210B]/30 bg-[#D8210B]/10 px-2 py-0.5 text-[9px] font-bold text-[#EE4E56]"></span>
+                            </div>
                             <div class="message-text"></div>
                             <span class="block text-[9px] text-[#6B7280] mt-1.5">${time}</span>
                         </div>
                     `;
                     element.querySelector('.message-text').textContent = message.message_text;
+                    if (message.intent) {
+                        const badge = element.querySelector('.intent-badge');
+                        badge.textContent = message.intent;
+                        badge.classList.remove('hidden');
+                    }
                 }
                 timeline.appendChild(element);
             });
@@ -528,6 +545,8 @@
             document.getElementById('dossier-name').innerText = 'Anonymous Client';
             document.getElementById('dossier-session-id').innerText = 'Session #—';
             document.getElementById('dossier-operator').innerText = 'Unassigned';
+            const dossierIntent = document.getElementById('dossier-intent');
+            if (dossierIntent) dossierIntent.textContent = 'Unclassified';
             updateControls();
         }
 

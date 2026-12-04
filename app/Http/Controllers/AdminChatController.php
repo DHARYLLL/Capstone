@@ -57,6 +57,7 @@ class AdminChatController extends Controller
                 'id' => $message->id,
                 'sender_type' => $message->sender_type,
                 'message_text' => $message->message_text,
+                'intent' => $message->intent,
                 'created_at' => $message->created_at?->toIso8601String(),
             ]),
         ]);
