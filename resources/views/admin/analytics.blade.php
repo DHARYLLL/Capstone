@@ -5,40 +5,33 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- Header Banner with Date Controls & Export --}}
+    {{-- Header Banner with Timeline Dropdown & Export --}}
     <section class="relative overflow-hidden rounded-2xl border border-[#232934] bg-[#14181F] p-5 sm:p-6 lg:p-7 shadow-sm">
         <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#D8210B]/5 blur-3xl pointer-events-none"></div>
         <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between relative z-10">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D8210B]/10 border border-[#D8210B]/30 text-[#EE4E56] text-xs font-bold tracking-wide uppercase mb-3">
                     <span class="w-2 h-2 rounded-full bg-[#D8210B] animate-pulse"></span>
-                    AI Performance & Ingestion Intelligence
+                    AI Performance &amp; Ingestion Intelligence
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-[#F0EDE8]">Reporting &amp; Analytics</h1>
                 <p class="mt-1 max-w-2xl text-xs font-medium leading-relaxed text-[#9AA0AB]">
-                    Comprehensive telemetry across automated AI resolution, live operator escalations, customer satisfaction, and query intent patterns.
+                    Live telemetry across automated AI resolution, operator escalations, customer satisfaction, and query intent patterns.
                 </p>
             </div>
 
-            {{-- Filter & Actions Toolbar --}}
+            {{-- Timeline Dropdown & Export Toolbar --}}
             <div class="flex flex-wrap items-center gap-2.5">
-                {{-- Date Filter Pill Group --}}
-                <div class="inline-flex items-center rounded-xl bg-[#1A1F29] p-1 border border-[#232934]" id="timeframe-selector">
-                    <button type="button" class="timeframe-btn active px-3 py-1 rounded-lg text-xs font-bold transition-all bg-[#D8210B] text-white shadow-sm" data-days="7">
-                        7 Days
-                    </button>
-                    <button type="button" class="timeframe-btn px-3 py-1 rounded-lg text-xs font-bold text-[#9AA0AB] hover:text-[#F0EDE8] transition-all" data-days="30">
-                        30 Days
-                    </button>
-                    <button type="button" class="timeframe-btn px-3 py-1 rounded-lg text-xs font-bold text-[#9AA0AB] hover:text-[#F0EDE8] transition-all" data-days="90">
-                        Quarter
-                    </button>
-                    <button type="button" class="timeframe-btn px-3 py-1 rounded-lg text-xs font-bold text-[#9AA0AB] hover:text-[#F0EDE8] transition-all" data-days="all">
-                        All Time
-                    </button>
-                </div>
+                <form method="GET" action="{{ route('admin.analytics') }}" class="flex items-center gap-2">
+                    <label for="analytics-range-select" class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Timeline</label>
+                    <select id="analytics-range-select" name="range" onchange="this.form.submit()"
+                        class="rounded-xl border border-[#232934] bg-[#1A1F29] px-3.5 py-2 text-xs font-bold text-[#F0EDE8] shadow-sm transition focus:border-[#D8210B] focus:outline-none">
+                        @foreach ($rangeOptions as $rangeKey => $rangeLabel)
+                            <option value="{{ $rangeKey }}" @selected($range === $rangeKey)>{{ $rangeLabel }}</option>
+                        @endforeach
+                    </select>
+                </form>
 
-                {{-- Export Button --}}
                 <button type="button" onclick="exportAnalyticsData()"
                     class="inline-flex items-center gap-2 rounded-xl border border-[#232934] bg-[#1A1F29] px-3.5 py-2 text-xs font-semibold text-[#F0EDE8] shadow-sm transition hover:border-[#D8210B] hover:text-[#EE4E56] active:scale-95">
                     <svg class="h-4 w-4 text-[#9AA0AB]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -50,7 +43,7 @@
         </div>
     </section>
 
-    {{-- Top KPI Metric Cards Grid (Matching Dashboard & Knowledge Base style) --}}
+    {{-- Top KPI Metric Cards Grid --}}
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @php
             $metricIcons = [
@@ -89,7 +82,7 @@
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#232934] pb-4">
                 <div>
                     <h2 class="text-base font-bold text-[#F0EDE8]">Query Volume &amp; AI Deflection</h2>
-                    <p class="text-xs text-[#6B7280] mt-0.5">Historical traffic breakdown comparing automated responses vs operator handoffs</p>
+                    <p class="text-xs text-[#6B7280] mt-0.5">Traffic breakdown comparing AI-answered queries vs operator handoffs ({{ $rangeOptions[$range] }})</p>
                 </div>
                 <div class="flex items-center gap-4 text-xs font-semibold text-[#9AA0AB]">
                     <span class="inline-flex items-center gap-1.5">
@@ -111,21 +104,30 @@
                 <h2 class="text-base font-bold text-[#F0EDE8]">Fulfillment Ratio</h2>
                 <p class="text-xs text-[#6B7280] mt-0.5">Distribution of bot resolution vs escalation</p>
             </div>
-            
+
             <div class="relative my-4 flex items-center justify-center h-52">
-                <canvas id="resolutionRatioChart"></canvas>
+                @if ($fulfillmentRatio['totalInteractions'] > 0)
+                    <canvas id="resolutionRatioChart"></canvas>
+                @else
+                    <div class="text-center text-xs text-[#6B7280]">
+                        <p class="font-bold text-[#F0EDE8]">No interactions yet</p>
+                        <p class="mt-1">Fulfillment distribution appears once chats start.</p>
+                    </div>
+                @endif
             </div>
 
             <div class="grid grid-cols-2 gap-3 pt-3 border-t border-[#232934] text-center">
                 <div class="rounded-xl border border-[#232934] bg-[#1A1F29] p-3">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Total Interactions</div>
                     <div class="text-xl font-black text-[#F0EDE8] mt-1">
-                        {{ array_sum(array_column($metrics, 'value')) > 0 ? $metrics[0]['value'] : 'Active' }}
+                        {{ number_format($fulfillmentRatio['totalInteractions']) }}
                     </div>
                 </div>
                 <div class="rounded-xl border border-[#D8210B]/30 bg-[#D8210B]/10 p-3">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-[#EE4E56]">Deflection Rate</div>
-                    <div class="text-xl font-black text-[#EE4E56] mt-1">84.2%</div>
+                    <div class="text-xl font-black text-[#EE4E56] mt-1">
+                        {{ $fulfillmentRatio['deflectionRate'] }}%
+                    </div>
                 </div>
             </div>
         </div>
@@ -138,9 +140,16 @@
             <div class="flex items-center justify-between border-b border-[#232934] pb-4">
                 <div>
                     <h2 class="text-base font-bold text-[#F0EDE8]">Top Query Intent Distribution</h2>
-                    <p class="text-xs text-[#6B7280] mt-0.5">Most frequent topics requested in knowledge base queries</p>
+                    <p class="text-xs text-[#6B7280] mt-0.5">Classified customer queries in {{ strtolower($rangeOptions[$range]) }}</p>
                 </div>
-                <span class="rounded-full bg-[#D8210B]/10 border border-[#D8210B]/30 px-3 py-0.5 text-xs font-bold text-[#EE4E56]">Categorized</span>
+                <div class="flex items-center gap-2">
+                    @if ($unclassifiedIntentCount > 0)
+                        <span class="rounded-full bg-[#1A1F29] border border-[#232934] px-2.5 py-0.5 text-[11px] font-semibold text-[#9AA0AB]">
+                            {{ number_format($unclassifiedIntentCount) }} unclassified
+                        </span>
+                    @endif
+                    <span class="rounded-full bg-[#D8210B]/10 border border-[#D8210B]/30 px-3 py-0.5 text-xs font-bold text-[#EE4E56]">Categorized</span>
+                </div>
             </div>
 
             <div class="mt-5 space-y-3">
@@ -165,7 +174,7 @@
                             </svg>
                         </div>
                         <p class="text-sm font-bold text-[#F0EDE8]">No intent classifications recorded yet</p>
-                        <p class="text-xs text-[#6B7280] mt-1">Queries will automatically populate intent clusters here.</p>
+                        <p class="text-xs text-[#6B7280] mt-1">Customer messages sent through the AI assistant populate intent clusters here.</p>
                     </div>
                 @endforelse
             </div>
@@ -178,20 +187,19 @@
                 <div class="flex items-center justify-between border-b border-[#232934] pb-4">
                     <div>
                         <h2 class="text-base font-bold text-[#F0EDE8]">Customer Satisfaction (CSAT)</h2>
-                        <p class="text-xs text-[#6B7280] mt-0.5">Real-time user feedback on AI responses</p>
+                        <p class="text-xs text-[#6B7280] mt-0.5">User feedback recorded in {{ strtolower($rangeOptions[$range]) }}</p>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3 py-0.5 text-xs font-bold text-emerald-400">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                        96.4% Positive
-                    </span>
+                    @if ($feedbackStats['positivePercent'] !== null)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-3 py-0.5 text-xs font-bold text-emerald-400">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            {{ $feedbackStats['positivePercent'] }}% Positive
+                        </span>
+                    @else
+                        <span class="inline-flex items-center rounded-full bg-[#1A1F29] border border-[#232934] px-3 py-0.5 text-xs font-bold text-[#9AA0AB]">
+                            No Ratings Yet
+                        </span>
+                    @endif
                 </div>
-
-                @php
-                    $likes = $feedbackStats['like'] ?? 0;
-                    $dislikes = $feedbackStats['dislike'] ?? 0;
-                    $totalFeedback = max(1, $likes + $dislikes);
-                    $likePercent = round(($likes / $totalFeedback) * 100);
-                @endphp
 
                 <div class="mt-5 grid grid-cols-2 gap-4">
                     <div class="rounded-xl border border-emerald-500/30 bg-[#1A1F29] p-4 flex items-center gap-3.5">
@@ -199,7 +207,7 @@
                             👍
                         </div>
                         <div>
-                            <div class="text-2xl font-black text-[#F0EDE8]">{{ $likes }}</div>
+                            <div class="text-2xl font-black text-[#F0EDE8]">{{ number_format($feedbackStats['like']) }}</div>
                             <div class="text-xs font-semibold text-emerald-400">Helpful Answers</div>
                         </div>
                     </div>
@@ -208,7 +216,7 @@
                             👎
                         </div>
                         <div>
-                            <div class="text-2xl font-black text-[#F0EDE8]">{{ $dislikes }}</div>
+                            <div class="text-2xl font-black text-[#F0EDE8]">{{ number_format($feedbackStats['dislike']) }}</div>
                             <div class="text-xs font-semibold text-[#EE4E56]">Needs Improvement</div>
                         </div>
                     </div>
@@ -217,8 +225,16 @@
 
             {{-- Operational Patterns & Insights --}}
             <div class="rounded-2xl border border-[#232934] bg-[#14181F] p-5 sm:p-6 shadow-sm">
-                <h2 class="text-base font-bold text-[#F0EDE8]">Operational Intelligence</h2>
-                <p class="text-xs text-[#6B7280] mt-0.5">Automated heuristics derived from knowledge usage patterns</p>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-[#F0EDE8]">Operational Intelligence</h2>
+                        <p class="text-xs text-[#6B7280] mt-0.5">Live heuristics derived from recorded telemetry</p>
+                    </div>
+                    <a href="{{ route('admin.knowledge-deficits') }}"
+                        class="rounded-xl border border-[#232934] bg-[#1A1F29] px-3 py-1.5 text-xs font-bold text-[#F0EDE8] transition hover:border-[#D8210B] hover:text-[#EE4E56]">
+                        {{ number_format($openDeficitsCount) }} Open Gaps →
+                    </a>
+                </div>
 
                 <div class="mt-4 space-y-3 text-xs">
                     <div class="flex items-start gap-3 rounded-xl border border-[#232934] bg-[#1A1F29] p-3.5">
@@ -226,8 +242,8 @@
                             ⚡
                         </div>
                         <div>
-                            <div class="font-bold text-[#F0EDE8] text-sm">Peak Traffic Hours</div>
-                            <p class="text-[#9AA0AB] mt-0.5">Highest query frequency occurs consistently between <strong class="text-[#F0EDE8]">09:00 AM and 03:00 PM (SGT)</strong>.</p>
+                            <div class="font-bold text-[#F0EDE8] text-sm">Peak Traffic Window</div>
+                            <p class="text-[#9AA0AB] mt-0.5">{{ $operationalInsights['peakWindow'] }}</p>
                         </div>
                     </div>
 
@@ -236,12 +252,54 @@
                             🎯
                         </div>
                         <div>
-                            <div class="font-bold text-[#F0EDE8] text-sm">Primary Handoff Trigger</div>
-                            <p class="text-[#9AA0AB] mt-0.5">Customers requesting custom waterproofing site inspection quotes are immediately assigned to operators.</p>
+                            <div class="font-bold text-[#F0EDE8] text-sm">Top Escalated Intent</div>
+                            <p class="text-[#9AA0AB] mt-0.5">{{ $operationalInsights['escalationInsight'] }}</p>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    {{-- Recent Negative Feedback Drill-Down --}}
+    <section class="rounded-2xl border border-[#232934] bg-[#14181F] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#232934] pb-4">
+            <div>
+                <h2 class="text-base font-bold text-[#F0EDE8]">Recent Unhelpful Feedback</h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">Latest bot responses marked unhelpful, with customer notes and gap status</p>
+            </div>
+            <a href="{{ route('admin.knowledge-deficits') }}"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-[#D8210B]/40 bg-[#D8210B]/10 px-3 py-1.5 text-xs font-bold text-[#EE4E56] transition hover:bg-[#D8210B] hover:text-white">
+                Manage Knowledge Gaps
+            </a>
+        </div>
+
+        <div class="mt-4 space-y-3">
+            @forelse ($recentNegativeFeedbacks as $item)
+                <div class="rounded-xl border border-[#232934] bg-[#1A1F29] p-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="rounded-full border border-[#232934] bg-[#14181F] px-2.5 py-0.5 text-[10px] font-bold text-[#9AA0AB]">{{ $item['business_unit'] }}</span>
+                            @if ($item['deficit_status'])
+                                <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase
+                                    {{ $item['deficit_status'] === 'resolved' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-[#D8210B]/30 bg-[#D8210B]/10 text-[#EE4E56]' }}">
+                                    Gap: {{ $item['deficit_status'] }}
+                                </span>
+                            @endif
+                            <span class="text-[11px] text-[#6B7280]">{{ $item['created_at']?->diffForHumans() }}</span>
+                        </div>
+                        <p class="text-xs font-bold text-[#F0EDE8]">Q: {{ $item['customer_query'] }}</p>
+                        @if ($item['comment'])
+                            <p class="text-xs text-[#EE4E56]">Customer note: "{{ $item['comment'] }}"</p>
+                        @endif
+                        <p class="text-[11px] text-[#9AA0AB] line-clamp-2">Bot reply: {{ $item['bot_reply'] }}</p>
+                    </div>
+                </div>
+            @empty
+                <div class="py-8 text-center text-xs text-[#6B7280]">
+                    No unhelpful feedback recorded in {{ strtolower($rangeOptions[$range]) }}.
+                </div>
+            @endforelse
         </div>
     </section>
 </div>
@@ -250,7 +308,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Query Volume Chart
+        const volumeChartData = @json($volumeChart);
+        const fulfillmentData = @json($fulfillmentRatio);
+
         const ctxVolume = document.getElementById('queryVolumeChart');
         if (ctxVolume) {
             const gradientRed = ctxVolume.getContext('2d').createLinearGradient(0, 0, 0, 300);
@@ -264,27 +324,27 @@
             new Chart(ctxVolume, {
                 type: 'line',
                 data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    labels: volumeChartData.labels || [],
                     datasets: [
                         {
                             label: 'AI Automated Queries',
-                            data: [45, 62, 78, 90, 85, 48, 52],
+                            data: volumeChartData.aiSeries || [],
                             borderColor: '#D8210B',
                             borderWidth: 2.5,
                             backgroundColor: gradientRed,
                             fill: true,
-                            tension: 0.4,
+                            tension: 0.35,
                             pointBackgroundColor: '#D8210B',
                             pointHoverRadius: 6,
                         },
                         {
                             label: 'Human Operator Handled',
-                            data: [8, 12, 14, 19, 15, 7, 9],
+                            data: volumeChartData.humanSeries || [],
                             borderColor: '#3b82f6',
                             borderWidth: 2,
                             backgroundColor: gradientBlue,
                             fill: true,
-                            tension: 0.4,
+                            tension: 0.35,
                             pointBackgroundColor: '#3b82f6',
                             pointHoverRadius: 6,
                         }
@@ -311,15 +371,15 @@
                             ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
                         },
                         y: {
+                            beginAtZero: true,
                             grid: { color: '#232934' },
-                            ticks: { color: '#6B7280', font: { family: 'Inter', size: 11 } }
+                            ticks: { color: '#6B7280', precision: 0, font: { family: 'Inter', size: 11 } }
                         }
                     }
                 }
             });
         }
 
-        // Resolution Ratio Doughnut Chart
         const ctxRatio = document.getElementById('resolutionRatioChart');
         if (ctxRatio) {
             new Chart(ctxRatio, {
@@ -327,7 +387,11 @@
                 data: {
                     labels: ['AI Resolved', 'Human Escalated', 'Unresolved'],
                     datasets: [{
-                        data: [84, 12, 4],
+                        data: [
+                            fulfillmentData.aiResolved || 0,
+                            fulfillmentData.humanEscalated || 0,
+                            fulfillmentData.unresolved || 0
+                        ],
                         backgroundColor: ['#D8210B', '#263049', '#F2D742'],
                         borderWidth: 2,
                         borderColor: '#14181F',
@@ -351,35 +415,32 @@
                 }
             });
         }
-
-        // Timeframe selector clicks
-        document.querySelectorAll('.timeframe-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.timeframe-btn').forEach(b => {
-                    b.classList.remove('active', 'bg-[#D8210B]', 'text-white', 'shadow-sm');
-                    b.classList.add('text-[#9AA0AB]');
-                });
-                this.classList.add('active', 'bg-[#D8210B]', 'text-white', 'shadow-sm');
-                this.classList.remove('text-[#9AA0AB]');
-            });
-        });
     });
 
     function exportAnalyticsData() {
         const rows = [
+            ["Timeline", @json($rangeOptions[$range])],
             ["Metric", "Value"],
             @foreach ($metrics as $metric)
-                ["{{ $metric['label'] }}", "{{ $metric['value'] }}"],
+                [@json($metric['label']), @json($metric['value'])],
             @endforeach
-            ["Helpful Feedback (Likes)", "{{ $feedbackStats['like'] ?? 0 }}"],
-            ["Unhelpful Feedback (Dislikes)", "{{ $feedbackStats['dislike'] ?? 0 }}"],
+            ["Total Interactions", @json($fulfillmentRatio['totalInteractions'])],
+            ["Deflection Rate (%)", @json($fulfillmentRatio['deflectionRate'].'%')],
+            ["Helpful Feedback (Likes)", @json($feedbackStats['like'])],
+            ["Unhelpful Feedback (Dislikes)", @json($feedbackStats['dislike'])],
+            ["CSAT Positive (%)", @json($feedbackStats['positivePercent'] === null ? 'N/A' : $feedbackStats['positivePercent'].'%')],
+            ["Open Knowledge Gaps", @json($openDeficitsCount)],
+            ["Unclassified Intents", @json($unclassifiedIntentCount)],
+            @foreach ($intentDistribution as $intent)
+                [@json('Intent: '.$intent['intent']), @json($intent['total'].' ('.$intent['percentage'].'%)')],
+            @endforeach
         ];
 
-        let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+        const csvContent = "data:text/csv;charset=utf-8," + rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "analytics_report_" + new Date().toISOString().slice(0,10) + ".csv");
+        link.setAttribute("download", "analytics_report_" + @json($range) + "_" + new Date().toISOString().slice(0, 10) + ".csv");
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
