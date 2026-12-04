@@ -14,6 +14,7 @@ use App\Http\Controllers\StaffController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminChatController;
+use App\Http\Controllers\KnowledgeDeficitController;
 use App\Models\ChatSession;
 
 Route::bind('session', function (string $value): ChatSession {
@@ -116,6 +117,17 @@ Route::prefix('admin')
         ->name('knowledge.discard');
     Route::post('/business-units/{businessUnit}/knowledge/upload-pdf', [AdminController::class, 'uploadPdf'])
         ->name('knowledge.upload-pdf');
+
+    Route::controller(KnowledgeDeficitController::class)->group(function (): void {
+        Route::get('/knowledge-deficits', 'index')->name('knowledge-deficits');
+        Route::get('/knowledge-deficits/open-count', 'openCount')->name('knowledge-deficits.open-count');
+        Route::patch('/knowledge-deficits/{deficit}/status', 'updateStatus')
+            ->whereNumber('deficit')
+            ->name('knowledge-deficits.status');
+        Route::post('/knowledge-deficits/{deficit}/resolve-with-knowledge', 'resolveWithKnowledge')
+            ->whereNumber('deficit')
+            ->name('knowledge-deficits.resolve-with-knowledge');
+    });
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 

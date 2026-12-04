@@ -84,6 +84,15 @@
                             'admin_only' => true,
                         ],
                         [
+                            'route'      => 'admin.knowledge-deficits',
+                            'href'       => route('admin.knowledge-deficits'),
+                            'label'      => 'Knowledge Gaps',
+                            'icon'       => 'deficits',
+                            'active'     => request()->routeIs('admin.knowledge-deficits'),
+                            'admin_only' => true,
+                            'badgeId'    => 'open-deficits-badge',
+                        ],
+                        [
                             'route'      => 'admin.analytics',
                             'href'       => route('admin.analytics'),
                             'label'      => 'Reporting & Analytics',
@@ -150,6 +159,10 @@
                                             <svg class="h-4 w-4 shrink-0 transition-transform {{ $item['active'] ? 'text-[#F0EDE8]' : 'text-[#6B7280] group-hover:text-[#F0EDE8]' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                                             </svg>
+                                        @elseif ($item['icon'] === 'deficits')
+                                            <svg class="h-4 w-4 shrink-0 transition-transform {{ $item['active'] ? 'text-[#F0EDE8]' : 'text-[#6B7280] group-hover:text-[#F0EDE8]' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                            </svg>
                                         @elseif ($item['icon'] === 'analytics')
                                             <svg class="h-4 w-4 shrink-0 transition-transform {{ $item['active'] ? 'text-[#F0EDE8]' : 'text-[#6B7280] group-hover:text-[#F0EDE8]' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
@@ -172,6 +185,8 @@
                                         </svg>
                                     @elseif (!empty($item['hasBadge']))
                                         <span id="pending-handoff-badge" class="hidden rounded-md border border-[#E8312B]/50 px-1.5 py-0.5 text-[10px] font-black text-[#E8312B]">0</span>
+                                    @elseif (!empty($item['badgeId']))
+                                        <span id="{{ $item['badgeId'] }}" class="hidden rounded-md border border-[#F2D742]/50 px-1.5 py-0.5 text-[10px] font-black text-[#F2D742]">0</span>
                                     @endif
                                 </a>
                             </li>
@@ -230,5 +245,27 @@
 
         refreshPendingHandoffBadge();
         window.setInterval(refreshPendingHandoffBadge, 5000);
+
+        const deficitsBadge = document.getElementById('open-deficits-badge');
+        if (deficitsBadge) {
+            const openDeficitsUrl = @json(route('admin.knowledge-deficits.open-count'));
+            async function refreshOpenDeficitsBadge() {
+                try {
+                    const response = await fetch(openDeficitsUrl, {
+                        cache: 'no-store',
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (!response.ok) return;
+                    const payload = await response.json();
+                    const count = Number(payload.count) || 0;
+                    deficitsBadge.textContent = String(count);
+                    deficitsBadge.classList.toggle('hidden', count === 0);
+                } catch (error) {
+                    console.error('Open deficits count refresh failed:', error);
+                }
+            }
+            refreshOpenDeficitsBadge();
+            window.setInterval(refreshOpenDeficitsBadge, 15000);
+        }
     })();
 </script>
