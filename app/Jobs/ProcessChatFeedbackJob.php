@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Models\ChatFeedback;
 use App\Models\ChatMessage;
-use App\Models\KnowledgeDeficit;
+use App\Services\KnowledgeDeficitService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -28,7 +28,7 @@ class ProcessChatFeedbackJob implements ShouldQueue
         $this->onQueue('telemetry');
     }
 
-    public function handle(): void
+    public function handle(KnowledgeDeficitService $knowledgeDeficitService): void
     {
         $botMessage = ChatMessage::query()
             ->with('chatSession.businessUnit')
@@ -58,25 +58,12 @@ class ProcessChatFeedbackJob implements ShouldQueue
             ->latest('id')
             ->first();
 
-        $session = $botMessage->chatSession;
-        $details = "Customer marked the bot response as unhelpful.\nBot response:\n{$botMessage->message_text}";
-
-        if ($this->comment !== null && trim($this->comment) !== '') {
-            $details = "Customer comment:\n{$this->comment}\n\n{$details}";
-        }
-
-        KnowledgeDeficit::updateOrCreate(
-            ['chat_message_id' => $botMessage->id],
-            [
-                'chat_feedback_id' => $feedback->id,
-                'company_id' => $session?->company_id,
-                'business_unit_id' => $session?->business_unit_id,
-                'chat_session_id' => $session?->id,
-                'customer_query' => $customerMessage?->message_text ?? 'Customer query unavailable.',
-                'missing_context_details' => $details,
-                'status' => 'open',
-                'flagged_at' => now(),
-            ],
+        $knowledgeDeficitService->recordNegativeFeedback(
+            $botMessage,
+            $customerMessage,
+            $botMessage->chatSession,
+            $feedback,
+            $this->comment,
         );
     }
 }

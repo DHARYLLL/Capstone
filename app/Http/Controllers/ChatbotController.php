@@ -8,6 +8,7 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\ActivityLog;
 use App\Services\EmbeddingService;
+use App\Services\KnowledgeDeficitService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Client\ConnectionException;
@@ -22,8 +23,10 @@ use Throwable;
 
 class ChatbotController extends Controller
 {
-    public function __construct(private readonly EmbeddingService $embeddingService)
-    {
+    public function __construct(
+        private readonly EmbeddingService $embeddingService,
+        private readonly KnowledgeDeficitService $knowledgeDeficitService,
+    ) {
     }
     // public function chat(BusinessUnit $businessUnit): View
     // {
@@ -293,9 +296,10 @@ class ChatbotController extends Controller
             $candidateRows = collect();
             $vectorRows = collect();
             $bestDistance = 1.0;
+            $distanceThreshold = (float) config('rag.retrieval_distance_threshold', 0.40);
+            $nearestDistance = null;
 
             if (! empty($queryEmbedding)) {
-                $distanceThreshold = (float) config('rag.retrieval_distance_threshold', 0.40);
                 $vectorRows = $resolvedBusinessUnit->businessKnowledge()
                     ->select(['content', 'embedding'])
                     ->selectRaw('embedding::extensions.vector <=> ?::extensions.vector AS distance', [$queryEmbedding])
@@ -320,7 +324,33 @@ class ChatbotController extends Controller
             $candidateRows = $vectorRows;
 
             if ($candidateRows->isEmpty()) {
-                return $this->insufficientKnowledgeResponse($session, $customerMessage, $promptText);
+                if (! empty($queryEmbedding)) {
+                    $nearestMatch = $resolvedBusinessUnit->businessKnowledge()
+                        ->selectRaw(
+                            'embedding::extensions.vector <=> ?::extensions.vector AS distance',
+                            [$queryEmbedding],
+                        )
+                        ->where('company_id', $resolvedBusinessUnit->company_id)
+                        ->where('business_unit_id', $resolvedBusinessUnit->id)
+                        ->whereNotNull('embedding')
+                        ->orderByRaw(
+                            'embedding::extensions.vector <=> ?::extensions.vector ASC',
+                            [$queryEmbedding],
+                        )
+                        ->first();
+
+                    $nearestDistance = $nearestMatch?->distance === null
+                        ? null
+                        : (float) $nearestMatch->distance;
+                }
+
+                return $this->insufficientKnowledgeResponse(
+                    $session,
+                    $customerMessage,
+                    $promptText,
+                    $distanceThreshold,
+                    $nearestDistance,
+                );
             }
 
             $knowledgeBase = $candidateRows->pluck('content')->implode("\n\n");
@@ -545,6 +575,8 @@ class ChatbotController extends Controller
         ChatSession $session,
         ChatMessage $customerMessage,
         string $promptText,
+        float $distanceThreshold,
+        ?float $nearestDistance,
     ): JsonResponse {
         $message = 'I do not have enough relevant information in the knowledge base to answer that question. '
             .'Please rephrase your question or connect with a human staff member for help.';
@@ -554,6 +586,14 @@ class ChatbotController extends Controller
             'sender_type' => 'bot',
             'message_text' => $message,
         ]);
+
+        $this->knowledgeDeficitService->recordLowSimilarity(
+            $botMessage,
+            $customerMessage,
+            $session,
+            $distanceThreshold,
+            $nearestDistance,
+        );
 
         return response()->json([
             'status' => 'bot_active',
