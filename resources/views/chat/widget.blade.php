@@ -704,22 +704,51 @@
         }
 
         // Helper function to append bubbles to the DOM
-        function applyFeedbackState(actions, rating) {
+        function applyFeedbackState(actions, rating, comment = null, openCommentBox = false) {
             if (!actions || !['like', 'dislike'].includes(rating)) return;
 
             const buttons = [...actions.querySelectorAll('.btn-feedback')];
             const status = actions.querySelector('[data-feedback-status]');
+            const commentBox = actions.querySelector('[data-feedback-comment-box]');
+            const commentInput = actions.querySelector('[data-feedback-comment-input]');
+            const savedNote = actions.querySelector('[data-feedback-saved-note]');
+
             buttons.forEach((item) => {
-                item.disabled = true;
+                item.disabled = false;
+                item.setAttribute('aria-pressed', 'false');
                 item.classList.remove('text-emerald-600', 'text-rose-600');
             });
 
             const selectedButton = actions.querySelector(`[data-rating="${rating}"]`);
-            selectedButton?.classList.add(rating === 'like' ? 'text-emerald-600' : 'text-rose-600');
+            if (selectedButton) {
+                selectedButton.setAttribute('aria-pressed', 'true');
+                selectedButton.classList.add(rating === 'like' ? 'text-emerald-600' : 'text-rose-600');
+            }
 
             if (status) {
-                status.textContent = 'Thanks for your feedback!';
+                status.textContent = rating === 'like' ? 'Thanks for your feedback!' : 'Feedback recorded.';
                 status.classList.remove('hidden');
+            }
+
+            if (commentBox) {
+                if (rating === 'dislike' && openCommentBox) {
+                    commentBox.classList.remove('hidden');
+                    if (commentInput && comment) {
+                        commentInput.value = comment;
+                    }
+                    savedNote?.classList.add('hidden');
+                } else {
+                    commentBox.classList.add('hidden');
+                }
+            }
+
+            if (savedNote) {
+                if (rating === 'dislike' && comment && !openCommentBox) {
+                    savedNote.textContent = `Note: "${comment}"`;
+                    savedNote.classList.remove('hidden');
+                } else {
+                    savedNote.classList.add('hidden');
+                }
             }
         }
 
@@ -757,15 +786,25 @@
             ` : '';
 
             bubble.innerHTML = `${message}${handoffPrompt}${isBotMessage ? `
-                <div class="mt-2 flex items-center gap-2 text-xs text-gray-400" data-feedback-actions>
-                    <span>Was this helpful?</span>
-                    <button type="button" class="btn-feedback hover:text-emerald-600 transition" data-message-id="${messageId}" data-rating="like" aria-label="Helpful">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 012 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>
-                    </button>
-                    <button type="button" class="btn-feedback hover:text-rose-600 transition" data-message-id="${messageId}" data-rating="dislike" aria-label="Unhelpful">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.737 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v5a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714-.211-1.412-.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" /></svg>
-                    </button>
-                    <span class="hidden" data-feedback-status aria-live="polite"></span>
+                <div class="mt-2 space-y-2 text-xs text-gray-400" data-feedback-actions data-message-id="${messageId}">
+                    <div class="flex items-center gap-2">
+                        <span>Was this helpful?</span>
+                        <button type="button" class="btn-feedback hover:text-emerald-600 transition" data-message-id="${messageId}" data-rating="like" aria-label="Helpful" aria-pressed="false">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 012 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>
+                        </button>
+                        <button type="button" class="btn-feedback hover:text-rose-600 transition" data-message-id="${messageId}" data-rating="dislike" aria-label="Unhelpful" aria-pressed="false">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.737 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v5a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714-.211-1.412-.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" /></svg>
+                        </button>
+                        <span class="hidden text-[11px] text-gray-500" data-feedback-status aria-live="polite"></span>
+                    </div>
+                    <p class="hidden text-[11px] text-rose-600 italic" data-feedback-saved-note></p>
+                    <div class="hidden rounded-xl border border-gray-200 bg-gray-50 p-2 space-y-1.5" data-feedback-comment-box>
+                        <input type="text" maxlength="500" placeholder="What was missing or unhelpful? (optional)" class="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#D8210B] focus:outline-none" data-feedback-comment-input />
+                        <div class="flex items-center justify-end gap-1.5">
+                            <button type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-gray-500 hover:text-gray-700" data-feedback-comment-skip>Skip</button>
+                            <button type="button" class="rounded-lg bg-[#D8210B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#EE4E56]" data-feedback-comment-submit>Send note</button>
+                        </div>
+                    </div>
                 </div>
             ` : ''}`;
 
@@ -779,44 +818,108 @@
                 chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
             });
 
-            applyFeedbackState(bubble.querySelector('[data-feedback-actions]'), options.feedback?.rating);
+            applyFeedbackState(
+                bubble.querySelector('[data-feedback-actions]'),
+                options.feedback?.rating,
+                options.feedback?.comment ?? null,
+                false,
+            );
             scrollToBottom();
             return wrapper;
         }
 
+        async function submitFeedback(messageId, rating, comment = null) {
+            const response = await fetch('{{ route('chat.feedback.store') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    chat_message_id: messageId,
+                    session_token: activeSessionId,
+                    rating,
+                    comment,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Feedback request failed');
+            }
+
+            return response.json();
+        }
+
         messageContainer.addEventListener('click', async (event) => {
+            const skipBtn = event.target.closest('[data-feedback-comment-skip]');
+            if (skipBtn && messageContainer.contains(skipBtn)) {
+                const actions = skipBtn.closest('[data-feedback-actions]');
+                actions?.querySelector('[data-feedback-comment-box]')?.classList.add('hidden');
+                return;
+            }
+
+            const submitNoteBtn = event.target.closest('[data-feedback-comment-submit]');
+            if (submitNoteBtn && messageContainer.contains(submitNoteBtn)) {
+                const actions = submitNoteBtn.closest('[data-feedback-actions]');
+                const input = actions?.querySelector('[data-feedback-comment-input]');
+                const status = actions?.querySelector('[data-feedback-status]');
+                const note = input?.value.trim() || '';
+                if (!note) {
+                    actions?.querySelector('[data-feedback-comment-box]')?.classList.add('hidden');
+                    return;
+                }
+
+                submitNoteBtn.disabled = true;
+                try {
+                    await submitFeedback(actions.dataset.messageId, 'dislike', note);
+                    applyFeedbackState(actions, 'dislike', note, false);
+                    if (status) {
+                        status.textContent = 'Feedback note saved. Thank you!';
+                        status.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    if (status) {
+                        status.textContent = 'Unable to save note.';
+                        status.classList.remove('hidden');
+                    }
+                    console.error('Feedback note error:', error);
+                } finally {
+                    submitNoteBtn.disabled = false;
+                }
+                return;
+            }
+
             const button = event.target.closest('.btn-feedback');
             if (!button || !messageContainer.contains(button)) return;
 
             const actions = button.closest('[data-feedback-actions]');
             const buttons = [...actions.querySelectorAll('.btn-feedback')];
             const status = actions.querySelector('[data-feedback-status]');
+            const rating = button.dataset.rating;
             buttons.forEach((item) => { item.disabled = true; });
 
             try {
-                const response = await fetch('{{ route('chat.feedback.store') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                    },
-                    body: JSON.stringify({
-                        chat_message_id: button.dataset.messageId,
-                        session_token: activeSessionId,
-                        rating: button.dataset.rating,
-                    }),
-                });
-
-                if (!response.ok) throw new Error('Feedback request failed');
-
-                applyFeedbackState(actions, button.dataset.rating);
+                await submitFeedback(button.dataset.messageId, rating);
+                applyFeedbackState(actions, rating, null, rating === 'dislike');
+                if (rating === 'dislike') {
+                    actions.querySelector('[data-feedback-comment-input]')?.focus();
+                    scrollToBottom();
+                }
             } catch (error) {
                 buttons.forEach((item) => { item.disabled = false; });
                 status.textContent = 'Unable to record feedback.';
                 status.classList.remove('hidden');
                 console.error('Feedback error:', error);
             }
+        });
+
+        messageContainer.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            const input = event.target.closest('[data-feedback-comment-input]');
+            if (!input || !messageContainer.contains(input)) return;
+            event.preventDefault();
+            input.closest('[data-feedback-comment-box]')?.querySelector('[data-feedback-comment-submit]')?.click();
         });
 
         // Handle quick action suggestion buttons
