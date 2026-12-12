@@ -1,0 +1,69 @@
+name: Deploy to Azure
+
+# Manual trigger ONLY so team pushes never auto-deploy.
+# Run from GitHub -> Actions -> "Deploy to Azure" -> "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        required: true
+        default: 'main'
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload built Vite assets
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USER: ${{ secrets.AZURE_VM_USER || 'azureuser' }}
+        run: |
+          scp -r -i ~/.ssh/id_rsa public/build "${VM_USER}@${VM_HOST}:~/Capstone/public/"
+
+      - name: Pull code and restart container on Azure VM
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USER: ${{ secrets.AZURE_VM_USER || 'azureuser' }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          ssh -i ~/.ssh/id_rsa "${VM_USER}@${VM_HOST}" "
+            set -e
+            cd ~/Capstone
+            git fetch origin
+            git checkout ${BRANCH}
+            git pull origin ${BRANCH}
+            chmod +x scripts/deploy.sh
+            docker build -t capstone-app .
+            docker rm -f capstone || true
+            docker run -d --name capstone --restart unless-stopped -p 127.0.0.1:8080:80 --env-file .env capstone-app
+            docker ps
+          "
