@@ -1,40 +1,219 @@
-html {
-    scroll-behavior: smooth;
+/* Project RED — Swiss Operational Minimalism Theme Tokens & Surface Rules */
+
+:root {
+    color-scheme: light;
+
+    --bg-canvas: #F8FAFC;
+    --bg-shell: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-surface-alt: #F1F5F9;
+    --bg-surface-hover: #E2E8F0;
+
+    --border-line: #E2E8F0;
+    --border-line-strong: #CBD5E1;
+
+    --text-main: #0F172A;
+    --text-sub: #475569;
+    --text-muted: #64748B;
+    --text-faint: #94A3B8;
+
+    --brand-red: #D8210B;
+    --brand-red-hover: #B91C1C;
+    --brand-red-soft: rgba(216, 33, 11, 0.08);
+    --brand-red-border: rgba(216, 33, 11, 0.28);
+
+    --status-ok-bg: rgba(16, 185, 129, 0.10);
+    --status-ok-text: #047857;
+    --status-ok-border: rgba(16, 185, 129, 0.28);
+
+    --status-warn-bg: rgba(245, 158, 11, 0.12);
+    --status-warn-text: #B45309;
+    --status-warn-border: rgba(245, 158, 11, 0.30);
+
+    --status-info-bg: rgba(59, 130, 246, 0.10);
+    --status-info-text: #1D4ED8;
+    --status-info-border: rgba(59, 130, 246, 0.28);
+
+    --status-err-bg: rgba(216, 33, 11, 0.10);
+    --status-err-text: #B91C1C;
+    --status-err-border: rgba(216, 33, 11, 0.28);
 }
 
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-canvas: #0A0D11;
+    --bg-shell: #0E1117;
+    --bg-surface: #14181F;
+    --bg-surface-alt: #1A1F29;
+    --bg-surface-hover: #202632;
+
+    --border-line: #232934;
+    --border-line-strong: #2B313D;
+
+    --text-main: #F0EDE8;
+    --text-sub: #9AA0AB;
+    --text-muted: #6B7280;
+    --text-faint: #4B5260;
+
+    --brand-red: #E8312B;
+    --brand-red-hover: #C4211C;
+    --brand-red-soft: rgba(232, 49, 43, 0.12);
+    --brand-red-border: rgba(232, 49, 43, 0.38);
+
+    --status-ok-bg: rgba(16, 185, 129, 0.12);
+    --status-ok-text: #34D399;
+    --status-ok-border: rgba(16, 185, 129, 0.32);
+
+    --status-warn-bg: rgba(245, 158, 11, 0.12);
+    --status-warn-text: #FBBF24;
+    --status-warn-border: rgba(245, 158, 11, 0.32);
+
+    --status-info-bg: rgba(59, 130, 246, 0.12);
+    --status-info-text: #60A5FA;
+    --status-info-border: rgba(59, 130, 246, 0.32);
+
+    --status-err-bg: rgba(232, 49, 43, 0.12);
+    --status-err-text: #F87171;
+    --status-err-border: rgba(232, 49, 43, 0.36);
+}
+
+html {
+    scroll-behavior: smooth;
+    caret-color: var(--brand-red);
+}
+
+/* Browser Surface: Custom Scrollbars */
 ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #0E1117;
+    background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #2B313D;
+    background: var(--border-line-strong);
     border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #E8312B;
+    background: var(--brand-red);
 }
 
-/* Firefox */
 * {
     scrollbar-width: thin;
-    scrollbar-color: #2B313D #0E1117;
+    scrollbar-color: var(--border-line-strong) var(--bg-canvas);
 }
 
+/* Grounded Operational Controls (no card hover lift) */
 .card,
 .btn,
 .input,
 .select,
 .textarea,
 .badge {
-    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    transition: box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
-.card:hover {
-    transform: translateY(-2px);
+/* Defensive Light Mode Overrides for Legacy Phase 3 Arbitrary Hex Utilities */
+[data-theme="light"] .bg-\[\#14181F\] {
+    background-color: var(--bg-surface) !important;
+}
+
+[data-theme="light"] .bg-\[\#1A1F29\] {
+    background-color: var(--bg-surface-alt) !important;
+}
+
+[data-theme="light"] .bg-\[\#202632\] {
+    background-color: var(--bg-surface-hover) !important;
+}
+
+[data-theme="light"] .bg-\[\#0E1117\] {
+    background-color: var(--bg-shell) !important;
+}
+
+[data-theme="light"] .bg-\[\#0A0D11\] {
+    background-color: var(--bg-canvas) !important;
+}
+
+[data-theme="light"] .bg-\[\#1A1F29\]\/60 {
+    background-color: rgba(241, 245, 249, 0.6) !important;
+}
+
+[data-theme="light"] .bg-\[\#14181F\]\/95 {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme="light"] .bg-\[\#0A0D11\]\/95 {
+    background-color: rgba(248, 250, 252, 0.95) !important;
+}
+
+[data-theme="light"] .hover\:bg-\[\#1A1F29\]:hover {
+    background-color: var(--bg-surface-alt) !important;
+}
+
+[data-theme="light"] .hover\:bg-\[\#202632\]:hover {
+    background-color: var(--bg-surface-hover) !important;
+}
+
+[data-theme="light"] .border-\[\#232934\] {
+    border-color: var(--border-line) !important;
+}
+
+[data-theme="light"] .border-\[\#2B313D\] {
+    border-color: var(--border-line-strong) !important;
+}
+
+[data-theme="light"] .hover\:border-\[\#2B313D\]:hover {
+    border-color: var(--border-line-strong) !important;
+}
+
+[data-theme="light"] .divide-\[\#232934\] > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--border-line) !important;
+}
+
+[data-theme="light"] .text-\[\#F0EDE8\] {
+    color: var(--text-main) !important;
+}
+
+[data-theme="light"] .hover\:text-\[\#F0EDE8\]:hover {
+    color: var(--text-main) !important;
+}
+
+[data-theme="light"] .text-\[\#9AA0AB\] {
+    color: var(--text-sub) !important;
+}
+
+[data-theme="light"] .text-\[\#6B7280\] {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="light"] .text-\[\#4B5260\] {
+    color: var(--text-faint) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-property: color, background-color, border-color, opacity !important;
+        transition-duration: 120ms !important;
+    }
+
+    .animate-bounce,
+    .animate-pulse,
+    .animate-ping {
+        animation: none !important;
+    }
+
+    .animate-spin {
+        animation-duration: 2s !important;
+    }
 }
