@@ -43,7 +43,7 @@
                 right: 20px;
                 bottom: 20px;
                 z-index: 2147483647;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+                font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             }
             .capstone-iframe-wrapper {
                 position: absolute;
@@ -52,15 +52,15 @@
                 width: 380px;
                 height: 560px;
                 max-height: 80vh;
-                border-radius: 20px;
+                border-radius: 16px;
                 overflow: hidden;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-                background: #ffffff;
-                border: 1px solid rgba(35, 41, 52, 0.2);
+                box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
                 transform: translateY(12px) scale(0.98);
                 opacity: 0;
                 pointer-events: none;
-                transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+                transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 display: none;
             }
             .capstone-iframe-wrapper.active {
@@ -74,12 +74,12 @@
                 height: 56px;
                 border: 0;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #D8210B, #EE4E56);
-                color: #ffffff;
+                background: #D8210B;
+                color: #FFFFFF;
                 font-size: 24px;
                 cursor: pointer;
-                box-shadow: 0 10px 24px rgba(216, 33, 11, 0.35);
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                box-shadow: 0 10px 24px rgba(216, 33, 11, 0.28);
+                transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -87,11 +87,33 @@
                 -webkit-tap-highlight-color: transparent;
             }
             .capstone-launcher-btn:hover {
-                transform: scale(1.05);
-                box-shadow: 0 14px 28px rgba(216, 33, 11, 0.45);
+                background: #B91C1C;
+                transform: translateY(-1px) scale(1.04);
+                box-shadow: 0 14px 28px rgba(185, 28, 28, 0.34);
+            }
+            .capstone-launcher-btn.is-open {
+                transform: scale(1.02);
             }
             .capstone-launcher-btn:active {
-                transform: scale(0.95);
+                transform: scale(0.96);
+            }
+            .capstone-launcher-btn:focus-visible {
+                outline: 2px solid #D8210B;
+                outline-offset: 3px;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .capstone-iframe-wrapper,
+                .capstone-launcher-btn {
+                    transition: none !important;
+                }
+                .capstone-iframe-wrapper,
+                .capstone-iframe-wrapper.active,
+                .capstone-launcher-btn:hover,
+                .capstone-launcher-btn.is-open,
+                .capstone-launcher-btn:active {
+                    transform: none !important;
+                }
             }
 
             /* Responsive Mobile & Narrow Viewports (<= 480px or touch screens) */
@@ -142,11 +164,12 @@
         launcher.type = 'button';
         launcher.className = 'capstone-launcher-btn';
         launcher.setAttribute('aria-label', 'Open customer support chat');
+        launcher.setAttribute('aria-expanded', 'false');
         launcher.innerHTML = `
-            <svg id="capstone-icon-chat" style="width: 26px; height: 26px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <svg id="capstone-icon-chat" style="width: 24px; height: 24px;" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.974-.94 4.09 4.09 0 0 0 .546-2.127C3.308 16.326 2 14.307 2 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
             </svg>
-            <svg id="capstone-icon-close" style="width: 24px; height: 24px; display: none;" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <svg id="capstone-icon-close" style="width: 22px; height: 22px; display: none;" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
         `;
@@ -164,9 +187,11 @@
 
             if (isVisible) {
                 iframeWrapper.classList.remove('active');
+                launcher.classList.remove('is-open');
+                launcher.setAttribute('aria-expanded', 'false');
+                launcher.setAttribute('aria-label', 'Open customer support chat');
                 if (chatIcon) chatIcon.style.display = 'block';
                 if (closeIcon) closeIcon.style.display = 'none';
-                launcher.style.transform = 'scale(1)';
                 return;
             }
 
@@ -176,14 +201,19 @@
             }
 
             iframeWrapper.classList.add('active');
+            launcher.classList.add('is-open');
+            launcher.setAttribute('aria-expanded', 'true');
+            launcher.setAttribute('aria-label', 'Close customer support chat');
             if (chatIcon) chatIcon.style.display = 'none';
             if (closeIcon) closeIcon.style.display = 'block';
-            launcher.style.transform = 'scale(1.04)';
         }
 
         launcher.addEventListener('click', toggleWidget);
         window.addEventListener('message', function (event) {
-            if (event.data && (event.data.action === 'toggleChat' || event.data.action === 'closeChat')) {
+            if (!event.data) return;
+            if (event.data.action === 'toggleChat') {
+                toggleWidget();
+            } else if (event.data.action === 'closeChat' && iframeWrapper.classList.contains('active')) {
                 toggleWidget();
             }
         });

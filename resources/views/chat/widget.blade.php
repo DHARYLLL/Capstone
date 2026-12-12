@@ -7,7 +7,7 @@
     <title>Live Chat Widget</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -22,7 +22,14 @@
     </script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
     <style>
-        /* Custom scrollbar styling */
+        /* Swiss Light browser surface styling */
+        ::selection {
+            background: rgba(216, 33, 11, 0.14);
+            color: #0F172A;
+        }
+        input, textarea {
+            caret-color: #D8210B;
+        }
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -30,34 +37,75 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #CBD5E1;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #94A3B8;
         }
-        
+
         .chat-bubble {
-            border-radius: 1.25rem;
+            border-radius: 1rem;
+            box-shadow: none;
         }
         .chat-start .chat-bubble {
-            border-bottom-left-radius: 0.25rem;
+            border-bottom-left-radius: 0.125rem;
+            background-color: #FFFFFF;
+            color: #0F172A;
+            border: 1px solid #E2E8F0;
         }
         .chat-end .chat-bubble {
-            border-bottom-right-radius: 0.25rem;
+            border-bottom-right-radius: 0.125rem;
             background-color: #D8210B;
-            color: #ffffff;
+            color: #FFFFFF;
+            border: 1px solid #D8210B;
         }
-        
+
+        .chat-markdown p + p {
+            margin-top: 0.5rem;
+        }
+        .chat-markdown ul,
+        .chat-markdown ol {
+            margin-top: 0.375rem;
+            padding-left: 1.25rem;
+        }
+        .chat-markdown ul {
+            list-style-type: disc;
+        }
+        .chat-markdown ol {
+            list-style-type: decimal;
+        }
+        .chat-markdown li + li {
+            margin-top: 0.25rem;
+        }
+        .chat-markdown a {
+            color: #D8210B;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .chat-markdown code {
+            font-size: 0.85em;
+            background: #F1F5F9;
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+        }
+
         .typing-dot {
             animation: typingBounce 1.4s infinite ease-in-out both;
         }
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        
+
         @keyframes typingBounce {
             0%, 80%, 100% { transform: scale(0); }
             40% { transform: scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .typing-dot {
+                animation: none !important;
+                transform: scale(1);
+            }
         }
 
         /* Prevent auto-zoom on iOS inputs */
@@ -74,77 +122,81 @@
     if ($slug === 'dariv') {
         $unitName = 'DARIV Waterproofing';
         $unitType = 'Residential & Roof Sealing';
-        $unitIcon = '☔';
-        $color = '#0ea5e9';
-        $welcome = "Welcome to DARIV Waterproofing! ☔ Need assistance with roof, balcony, deck, or gutter waterproofing today?";
+        $welcome = "Welcome to DARIV Waterproofing. Need assistance with roof, balcony, deck, or gutter waterproofing today?";
         $suggestions = ["Roof waterproofing cost", "How long does it take?", "Do you offer warranty?", "Talk to a human"];
     } elseif ($slug === 'hydroguard') {
         $unitName = 'HydroGuard Solutions';
         $unitType = 'Commercial & Foundations';
-        $unitIcon = '🛡️';
-        $color = '#0d9488';
-        $welcome = "Hello from HydroGuard Solutions! 🛡️ How can we assist with basement sealing, elevator pits, or industrial waterproofing?";
+        $welcome = "Hello from HydroGuard Solutions. How can we assist with basement sealing, elevator pits, or industrial waterproofing?";
         $suggestions = ["Basement leakage inspection", "Industrial service cost", "Do you offer site visits?", "Talk to a human"];
     } else {
         $slug = 'drymax';
         $unitName = 'DryMax Sealants';
         $unitType = 'Interior & Bathrooms';
-        $unitIcon = '🚿';
-        $color = '#D8210B';
-        $welcome = "Hi! Welcome to DryMax Sealants. 🚿 How can we help you with bathroom floor sealing, tile regrouting, or minor leaks today?";
+        $welcome = "Welcome to DryMax Sealants. How can we help you with bathroom floor sealing, tile regrouting, or minor leaks today?";
         $suggestions = ["Bathroom sealing cost", "Tile regrouting rates", "Do you offer free estimates?", "Talk to a human"];
     }
 @endphp
-<body class="bg-transparent font-sans text-gray-800 antialiased h-screen h-[100dvh] flex flex-col justify-end overflow-hidden">
+<body class="bg-transparent font-sans text-[#0F172A] antialiased h-screen h-[100dvh] flex flex-col justify-end overflow-hidden">
 
     <!-- Chat Container -->
-    <div class="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl border border-gray-100 rounded-none sm:rounded-t-3xl md:rounded-3xl">
-        
+    <div class="flex h-full w-full flex-col overflow-hidden bg-white border border-[#E2E8F0] rounded-none sm:rounded-t-2xl md:rounded-2xl">
+
         <!-- Header -->
-        <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 text-white shadow-sm" style="background: linear-gradient(135deg, {{ $color }}, #1e293b);">
-            <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 p-2 backdrop-blur-md shadow-sm">
+        <div class="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-5 py-3.5 text-[#0F172A]">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D8210B] text-white">
                     @if ($slug === 'dariv')
-                        <img src="{{ asset('images/logo.svg') }}" alt="DARIV Logo" class="h-full w-full object-contain filter invert">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" class="h-5 w-5" aria-hidden="true">
+                            <path d="M 23 18 V 40 H 38 L 23 58 V 82 H 60 C 78 82, 90 70, 90 50 C 90 30, 78 18, 60 18 Z M 42 32 H 60 C 68 32, 73 40, 73 50 C 73 60, 68 68, 60 68 H 42 Z" fill-rule="evenodd" />
+                        </svg>
+                    @elseif ($slug === 'hydroguard')
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                        </svg>
                     @else
-                        <span class="text-xl">{{ $unitIcon }}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75c-2.9 3.63-5.25 6.82-5.25 9.75a5.25 5.25 0 1 0 10.5 0c0-2.93-2.35-6.12-5.25-9.75Z" />
+                        </svg>
                     @endif
                 </div>
-                <div>
-                    <h2 class="text-sm font-extrabold tracking-tight">{{ $unitName }}</h2>
-                    <div id="header-status" class="flex items-center gap-1.5 text-xs text-white/80">
-                        <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        AI assistant online
+                <div class="min-w-0">
+                    <h2 class="truncate text-sm font-semibold tracking-tight text-[#0F172A]">{{ $unitName }}</h2>
+                    <div id="header-status" class="flex items-center gap-1.5 text-xs text-[#64748B]">
+                        <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
+                        <span>AI assistant online</span>
                     </div>
                 </div>
             </div>
-            
-            <button onclick="closeWidget()" class="rounded-xl p-1.5 text-white/80 hover:bg-white/10 hover:text-white transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+
+            <button type="button" onclick="closeWidget()" aria-label="Close chat" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8210B]">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
         <!-- Chat Messages Area -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50/50">
-            
+        <div id="chat-messages" class="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-[#F8FAFC]">
+
             <!-- Welcome Message -->
             <div id="welcome-message" class="chat chat-start">
                 <div class="chat-image avatar">
-                    <div class="w-8 rounded-full bg-gray-100 flex items-center justify-center border text-base">
-                        🤖
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#D8210B]">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.974-.94 4.09 4.09 0 0 0 .546-2.127C3.308 16.326 2 14.307 2 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                        </svg>
                     </div>
                 </div>
-                <div class="chat-bubble bg-white text-gray-800 border border-gray-200/80 shadow-sm text-sm leading-relaxed max-w-[85%]">
+                <div class="chat-bubble rounded-2xl rounded-bl-sm bg-white text-[#0F172A] border border-[#E2E8F0] text-sm leading-relaxed max-w-[85%]">
                     {{ $welcome }}
                 </div>
             </div>
 
             <!-- Suggestions list -->
-            <div id="suggestions-container" class="flex flex-wrap gap-2 pt-1 pl-10">
+            <div id="suggestions-container" class="flex flex-wrap gap-2 pt-0.5 pl-9">
                 @foreach($suggestions as $suggestion)
-                    <button type="button" onclick="handleSuggestion('{{ $suggestion }}')" class="btn btn-xs rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-sm hover:border-[#D8210B] hover:bg-red-50 hover:text-[#D8210B] normal-case transition-all">
+                    <button type="button" onclick="handleSuggestion({{ \Illuminate\Support\Js::from($suggestion) }})" class="rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] hover:border-[#D8210B] hover:text-[#D8210B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8210B]">
                         {{ $suggestion }}
                     </button>
                 @endforeach
@@ -153,31 +205,33 @@
         </div>
 
         <!-- Typing Indicator (Hidden by default) -->
-        <div id="typing-indicator" class="hidden px-5 py-3 bg-gray-50/50 border-t border-gray-100">
-            <div class="flex items-center gap-2 text-xs text-gray-400">
-                <span class="inline-block text-base">🤖</span>
-                <span class="font-medium text-gray-500">AI is thinking</span>
-                <div class="flex gap-1 items-center ml-1">
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+        <div id="typing-indicator" class="hidden px-5 py-2.5 bg-[#F8FAFC] border-t border-[#E2E8F0]">
+            <div class="flex items-center gap-2 text-xs text-[#64748B]">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4 text-[#64748B]" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.974-.94 4.09 4.09 0 0 0 .546-2.127C3.308 16.326 2 14.307 2 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                </svg>
+                <span class="font-medium text-[#475569]">AI is thinking</span>
+                <div class="flex gap-1 items-center ml-0.5">
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#94A3B8]"></span>
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#94A3B8]"></span>
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#94A3B8]"></span>
                 </div>
             </div>
         </div>
 
         <!-- Footer Input Area -->
-        <div class="border-t border-gray-100 bg-white p-4">
+        <div class="border-t border-[#E2E8F0] bg-white px-4 py-3.5">
             <form id="chat-form" class="flex items-center gap-2">
                 @csrf
-                <input id="prompt" name="prompt" type="text" placeholder="Type a message..." autocomplete="off" class="input input-bordered h-11 w-full rounded-2xl border-gray-200 bg-gray-50/50 text-sm focus:border-[#D8210B] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#D8210B] transition-all placeholder:text-gray-400" />
-                
-                <button type="submit" class="btn btn-square h-11 w-11 rounded-2xl bg-[#D8210B] text-white border-0 hover:bg-[#EE4E56] active:scale-95 transition-all shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                <input id="prompt" name="prompt" type="text" placeholder="Type a message..." aria-label="Chat message" autocomplete="off" class="h-11 sm:h-10 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#D8210B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D8210B]/15 transition-colors" />
+
+                <button type="submit" aria-label="Send message" class="flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#D8210B] text-white hover:bg-[#B91C1C] active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8210B] focus-visible:ring-offset-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
                     </svg>
                 </button>
             </form>
-            <p id="chat-status" class="mt-2 text-xs text-gray-400 text-center">Ask any question about our services.</p>
+            <p id="chat-status" class="mt-2 text-[11px] text-[#64748B] text-center">Ask any question about our services.</p>
         </div>
 
     </div>
@@ -235,6 +289,105 @@
         const userId = urlParams.get('user_id') || '{{ $userId ?? "guest" }}';
         const userIdentifier = userId || 'guest';
 
+        function createAvatarBadge(type) {
+            const avatarWrapper = document.createElement('div');
+            avatarWrapper.className = 'chat-image avatar';
+
+            const badge = document.createElement('div');
+            if (type === 'user') {
+                badge.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]';
+                badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>';
+            } else if (type === 'agent') {
+                badge.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0F172A]';
+                badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>';
+            } else if (type === 'system') {
+                badge.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]';
+                badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>';
+            } else if (type === 'clock') {
+                badge.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#D8210B]';
+                badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>';
+            } else {
+                badge.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#D8210B]';
+                badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="h-4 w-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.974-.94 4.09 4.09 0 0 0 .546-2.127C3.308 16.326 2 14.307 2 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>';
+            }
+
+            avatarWrapper.appendChild(badge);
+            return avatarWrapper;
+        }
+
+        function sanitizeBotHtml(rawContent) {
+            const text = String(rawContent ?? '');
+            if (!text) {
+                return document.createTextNode('');
+            }
+
+            const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(text);
+            if (!hasHtmlTags) {
+                const span = document.createElement('span');
+                span.className = 'whitespace-pre-wrap break-words';
+                span.textContent = text;
+                return span;
+            }
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            const allowedTags = new Set([
+                'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S',
+                'UL', 'OL', 'LI', 'CODE', 'PRE', 'BLOCKQUOTE',
+                'H1', 'H2', 'H3', 'H4', 'HR', 'A', 'SPAN',
+            ]);
+
+            function cleanNode(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    return document.createTextNode(node.textContent || '');
+                }
+
+                if (node.nodeType !== Node.ELEMENT_NODE) {
+                    return null;
+                }
+
+                const tag = node.tagName.toUpperCase();
+                if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH'].includes(tag)) {
+                    return null;
+                }
+
+                if (!allowedTags.has(tag)) {
+                    const frag = document.createDocumentFragment();
+                    node.childNodes.forEach((child) => {
+                        const cleaned = cleanNode(child);
+                        if (cleaned) frag.appendChild(cleaned);
+                    });
+                    return frag;
+                }
+
+                const el = document.createElement(tag.toLowerCase());
+                if (tag === 'A') {
+                    const href = (node.getAttribute('href') || '').trim();
+                    if (/^(https?:|mailto:|tel:|\/)/i.test(href)) {
+                        el.setAttribute('href', href);
+                        el.setAttribute('target', '_blank');
+                        el.setAttribute('rel', 'noopener noreferrer');
+                    }
+                }
+
+                node.childNodes.forEach((child) => {
+                    const cleaned = cleanNode(child);
+                    if (cleaned) el.appendChild(cleaned);
+                });
+
+                return el;
+            }
+
+            const container = document.createElement('div');
+            container.className = 'chat-markdown break-words';
+            doc.body.childNodes.forEach((child) => {
+                const cleaned = cleanNode(child);
+                if (cleaned) container.appendChild(cleaned);
+            });
+
+            return container;
+        }
+
         function persistSessionId(sessionId) {
             if (!sessionId) return;
 
@@ -276,8 +429,6 @@
             renderedIds.clear();
 
             orderedMessages.forEach((message) => {
-                const senderType = message.sender_type ?? 'customer';
-                const isUser = ['customer', 'user'].includes(senderType);
                 appendMessageIfNew(message);
             });
 
@@ -325,17 +476,27 @@
             const timeoutBubble = document.createElement('div');
             timeoutBubble.className = 'chat chat-start';
             timeoutBubble.dataset.handoffTimeout = '1';
-            timeoutBubble.innerHTML = `
-                <div class="chat-image avatar">
-                    <div class="w-8 rounded-full bg-amber-100 flex items-center justify-center border border-amber-200 text-base">⏱️</div>
-                </div>
-                <div class="chat-bubble bg-amber-50 text-amber-900 border border-amber-200 shadow-sm text-sm leading-relaxed max-w-[85%]">
-                    <div class="mb-2 font-medium">Taking too long? Show Contact Info</div>
-                    <button type="button" class="btn btn-xs rounded-full bg-amber-600 text-white border-0 hover:bg-amber-700 normal-case" data-contact-button>Show Contact Info</button>
-                </div>
-            `;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble rounded-2xl rounded-bl-sm bg-white text-[#0F172A] border border-[#E2E8F0] text-sm leading-relaxed max-w-[85%]';
+
+            const title = document.createElement('div');
+            title.className = 'mb-2 font-medium text-[#0F172A]';
+            title.textContent = 'Taking too long? View direct contact details.';
+
+            const contactButton = document.createElement('button');
+            contactButton.type = 'button';
+            contactButton.className = 'rounded-lg bg-[#D8210B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#B91C1C] transition-colors';
+            contactButton.setAttribute('data-contact-button', '');
+            contactButton.textContent = 'Show Contact Info';
+            contactButton.addEventListener('click', showCompanyContactInfo);
+
+            bubble.appendChild(title);
+            bubble.appendChild(contactButton);
+
+            timeoutBubble.appendChild(createAvatarBadge('clock'));
+            timeoutBubble.appendChild(bubble);
             messageContainer.appendChild(timeoutBubble);
-            timeoutBubble.querySelector('[data-contact-button]')?.addEventListener('click', showCompanyContactInfo);
             handoffTimeoutNoticeShown = true;
             scrollToBottom();
         }
@@ -357,16 +518,16 @@
 
                 const payload = await response.json();
                 if (!payload?.response) {
-                    appendBubble(payload?.message || "We couldn't retrieve our direct contact details right now, but please hang tight—an agent will be with you shortly!", false, 'bot');
+                    appendBubble(payload?.message || "We couldn't retrieve our direct contact details right now, but please hang tight—an agent will be with you shortly.", false, 'bot');
                     return;
                 }
 
                 appendBubble(payload.response, false, 'bot');
-                
+
                 ensureCancelHandoffButton();
             } catch (error) {
                 console.error('Contact info fetch error:', error);
-                appendBubble("We couldn't retrieve our direct contact details right now, but please hang tight—an agent will be with you shortly!", false, 'system');
+                appendBubble("We couldn't retrieve our direct contact details right now, but please hang tight—an agent will be with you shortly.", false, 'system');
             }
         }
 
@@ -405,7 +566,7 @@
                 // Update header status to reflect AI state
                 const headerStatus = document.getElementById('header-status');
                 if (headerStatus) {
-                    headerStatus.innerHTML = '<span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span> AI assistant online';
+                    headerStatus.innerHTML = '<span class="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span><span>AI assistant online</span>';
                 }
 
                 // Reset session state
@@ -437,12 +598,12 @@
             if (!activeSessionId || document.getElementById('cancel-handoff-container')) return;
 
             const cancelButtonContainer = document.createElement('div');
-            cancelButtonContainer.className = 'flex justify-center pt-2 px-5';
+            cancelButtonContainer.className = 'flex justify-center pt-1 px-4';
             cancelButtonContainer.id = 'cancel-handoff-container';
 
             const cancelButton = document.createElement('button');
             cancelButton.type = 'button';
-            cancelButton.className = 'btn btn-sm bg-red-500 text-white border-0 hover:bg-red-600 rounded-lg px-4 py-2 text-xs font-semibold normal-case transition-all';
+            cancelButton.className = 'rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#D8210B] hover:border-[#D8210B] hover:bg-[#FEF2F2] transition-colors';
             cancelButton.textContent = 'Cancel Staff Request';
             cancelButton.onclick = () => performCancelHandoff(activeSessionId);
 
@@ -464,15 +625,15 @@
                 wrapper.dataset.handoffConnecting = 'true';
             }
 
-            const avatarWrapper = document.createElement('div');
-            avatarWrapper.className = 'chat-image avatar';
-            avatarWrapper.innerHTML = '<div class="w-8 rounded-full bg-slate-100 flex items-center justify-center border text-base">ℹ️</div>';
-
             const bubble = document.createElement('div');
-            bubble.className = 'chat-bubble bg-slate-900 text-white border border-slate-700 shadow-sm text-sm leading-relaxed max-w-[85%]';
-            bubble.innerHTML = message;
+            bubble.className = 'chat-bubble rounded-2xl rounded-bl-sm bg-white text-[#475569] border border-[#E2E8F0] text-xs font-medium leading-relaxed max-w-[85%]';
 
-            wrapper.appendChild(avatarWrapper);
+            const textEl = document.createElement('div');
+            textEl.className = 'whitespace-pre-wrap break-words';
+            textEl.textContent = String(message ?? '');
+            bubble.appendChild(textEl);
+
+            wrapper.appendChild(createAvatarBadge('system'));
             wrapper.appendChild(bubble);
 
             messageContainer.appendChild(wrapper);
@@ -703,7 +864,6 @@
             window.parent.postMessage({ action: 'toggleChat' }, '*');
         }
 
-        // Helper function to append bubbles to the DOM
         function applyFeedbackState(actions, rating, comment = null, openCommentBox = false) {
             if (!actions || !['like', 'dislike'].includes(rating)) return;
 
@@ -716,13 +876,13 @@
             buttons.forEach((item) => {
                 item.disabled = false;
                 item.setAttribute('aria-pressed', 'false');
-                item.classList.remove('text-emerald-600', 'text-rose-600');
+                item.classList.remove('text-emerald-600', 'text-[#D8210B]');
             });
 
             const selectedButton = actions.querySelector(`[data-rating="${rating}"]`);
             if (selectedButton) {
                 selectedButton.setAttribute('aria-pressed', 'true');
-                selectedButton.classList.add(rating === 'like' ? 'text-emerald-600' : 'text-rose-600');
+                selectedButton.classList.add(rating === 'like' ? 'text-emerald-600' : 'text-[#D8210B]');
             }
 
             if (status) {
@@ -752,6 +912,7 @@
             }
         }
 
+        // Helper function to append bubbles to the DOM (XSS-safe)
         function appendBubble(message, isUser = false, senderType = 'bot', messageId = null, options = {}) {
             const wrapper = document.createElement('div');
             wrapper.className = isUser ? 'chat chat-end' : 'chat chat-start';
@@ -760,63 +921,92 @@
                 renderedIds.add(String(messageId));
             }
 
-            const avatarWrapper = document.createElement('div');
-            avatarWrapper.className = 'chat-image avatar';
-            const avatarLabel = senderType === 'system'
-                ? 'ℹ️'
-                : (isUser ? '👤' : (senderType === 'agent' || senderType === 'operator' ? '💬' : '🤖'));
-            avatarWrapper.innerHTML = `<div class="w-8 rounded-full bg-gray-100 flex items-center justify-center border text-base">${avatarLabel}</div>`;
+            const avatarType = senderType === 'system'
+                ? 'system'
+                : (isUser ? 'user' : (senderType === 'agent' || senderType === 'operator' ? 'agent' : 'bot'));
 
             const bubble = document.createElement('div');
             bubble.className = senderType === 'system'
-                ? 'chat-bubble bg-slate-900 text-white border border-slate-700 shadow-sm text-sm leading-relaxed max-w-[85%]'
+                ? 'chat-bubble rounded-2xl rounded-bl-sm bg-white text-[#475569] border border-[#E2E8F0] text-xs font-medium leading-relaxed max-w-[85%]'
                 : (isUser
-                    ? 'chat-bubble shadow-sm text-sm leading-relaxed max-w-[85%]'
+                    ? 'chat-bubble rounded-2xl rounded-br-sm bg-[#D8210B] text-white text-sm leading-relaxed max-w-[85%]'
                     : (senderType === 'agent' || senderType === 'operator'
-                        ? 'chat-bubble bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-sm text-sm leading-relaxed max-w-[85%]'
-                        : 'chat-bubble bot bg-white text-gray-800 border border-gray-200/80 shadow-sm text-sm leading-relaxed max-w-[85%]'));
+                        ? 'chat-bubble rounded-2xl rounded-bl-sm bg-white text-[#0F172A] border border-[#E2E8F0] text-sm leading-relaxed max-w-[85%]'
+                        : 'chat-bubble bot rounded-2xl rounded-bl-sm bg-white text-[#0F172A] border border-[#E2E8F0] text-sm leading-relaxed max-w-[85%]'));
+
+            if (!isUser && (senderType === 'agent' || senderType === 'operator')) {
+                const staffLabel = document.createElement('div');
+                staffLabel.className = 'mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#64748B]';
+                staffLabel.textContent = 'Support Specialist';
+                bubble.appendChild(staffLabel);
+            }
+
+            if (!isUser && senderType === 'bot') {
+                bubble.appendChild(sanitizeBotHtml(message));
+            } else {
+                const textEl = document.createElement('div');
+                textEl.className = 'whitespace-pre-wrap break-words';
+                textEl.textContent = String(message ?? '');
+                bubble.appendChild(textEl);
+            }
+
+            if (options.triggerHandoffPrompt) {
+                const handoffContainer = document.createElement('div');
+                handoffContainer.className = 'mt-3';
+
+                const handoffBtn = document.createElement('button');
+                handoffBtn.type = 'button';
+                handoffBtn.className = 'rounded-lg bg-[#D8210B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#B91C1C] transition-colors';
+                handoffBtn.setAttribute('data-handoff-prompt', '');
+                handoffBtn.textContent = 'Connect with Human Staff';
+                handoffBtn.addEventListener('click', () => {
+                    promptField.value = 'I would like to speak with a human staff member.';
+                    chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
+                });
+
+                handoffContainer.appendChild(handoffBtn);
+                bubble.appendChild(handoffContainer);
+            }
 
             const isBotMessage = !isUser && senderType === 'bot' && messageId !== null;
-            const handoffPrompt = options.triggerHandoffPrompt ? `
-                <div class="mt-3">
-                    <button type="button" class="btn btn-sm bg-[#D8210B] text-white border-0 hover:bg-[#EE4E56] rounded-lg px-4 py-2 text-xs font-semibold normal-case transition-all" data-handoff-prompt>
-                        Connect with Human Staff
-                    </button>
-                </div>
-            ` : '';
+            if (isBotMessage) {
+                const safeMessageId = String(messageId);
+                const feedbackRoot = document.createElement('div');
+                feedbackRoot.className = 'mt-2.5 pt-2 border-t border-[#E2E8F0] space-y-2 text-xs text-[#64748B]';
+                feedbackRoot.setAttribute('data-feedback-actions', '');
+                feedbackRoot.dataset.messageId = safeMessageId;
 
-            bubble.innerHTML = `${message}${handoffPrompt}${isBotMessage ? `
-                <div class="mt-2 space-y-2 text-xs text-gray-400" data-feedback-actions data-message-id="${messageId}">
+                feedbackRoot.innerHTML = `
                     <div class="flex items-center gap-2">
                         <span>Was this helpful?</span>
-                        <button type="button" class="btn-feedback hover:text-emerald-600 transition" data-message-id="${messageId}" data-rating="like" aria-label="Helpful" aria-pressed="false">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 012 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>
+                        <button type="button" class="btn-feedback text-[#64748B] hover:text-emerald-600 transition-colors" data-rating="like" aria-label="Helpful" aria-pressed="false">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 012 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></svg>
                         </button>
-                        <button type="button" class="btn-feedback hover:text-rose-600 transition" data-message-id="${messageId}" data-rating="dislike" aria-label="Unhelpful" aria-pressed="false">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.737 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v5a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714-.211-1.412-.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" /></svg>
+                        <button type="button" class="btn-feedback text-[#64748B] hover:text-[#D8210B] transition-colors" data-rating="dislike" aria-label="Unhelpful" aria-pressed="false">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.737 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v5a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714-.211-1.412-.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" /></svg>
                         </button>
-                        <span class="hidden text-[11px] text-gray-500" data-feedback-status aria-live="polite"></span>
+                        <span class="hidden text-[11px] text-[#475569]" data-feedback-status aria-live="polite"></span>
                     </div>
-                    <p class="hidden text-[11px] text-rose-600 italic" data-feedback-saved-note></p>
-                    <div class="hidden rounded-xl border border-gray-200 bg-gray-50 p-2 space-y-1.5" data-feedback-comment-box>
-                        <input type="text" maxlength="500" placeholder="What was missing or unhelpful? (optional)" class="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-[#D8210B] focus:outline-none" data-feedback-comment-input />
+                    <p class="hidden text-[11px] text-[#D8210B] italic" data-feedback-saved-note></p>
+                    <div class="hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 space-y-1.5" data-feedback-comment-box>
+                        <input type="text" maxlength="500" placeholder="What was missing or unhelpful? (optional)" aria-label="Optional feedback comment" class="w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#D8210B] focus:outline-none" data-feedback-comment-input />
                         <div class="flex items-center justify-end gap-1.5">
-                            <button type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-gray-500 hover:text-gray-700" data-feedback-comment-skip>Skip</button>
-                            <button type="button" class="rounded-lg bg-[#D8210B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#EE4E56]" data-feedback-comment-submit>Send note</button>
+                            <button type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-[#64748B] hover:text-[#0F172A]" data-feedback-comment-skip>Skip</button>
+                            <button type="button" class="rounded-lg bg-[#D8210B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#B91C1C]" data-feedback-comment-submit>Send note</button>
                         </div>
                     </div>
-                </div>
-            ` : ''}`;
+                `;
 
-            wrapper.appendChild(avatarWrapper);
+                feedbackRoot.querySelectorAll('.btn-feedback').forEach((btn) => {
+                    btn.dataset.messageId = safeMessageId;
+                });
+
+                bubble.appendChild(feedbackRoot);
+            }
+
+            wrapper.appendChild(createAvatarBadge(avatarType));
             wrapper.appendChild(bubble);
             messageContainer.appendChild(wrapper);
-
-            const handoffButton = bubble.querySelector('[data-handoff-prompt]');
-            handoffButton?.addEventListener('click', () => {
-                promptField.value = 'I would like to speak with a human staff member.';
-                chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
-            });
 
             applyFeedbackState(
                 bubble.querySelector('[data-feedback-actions]'),
@@ -990,7 +1180,7 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrfToken,
                     },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         prompt: prompt,
                         user_id: userId,
                         user_identifier: userIdentifier,
