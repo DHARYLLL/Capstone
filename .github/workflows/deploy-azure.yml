@@ -37,16 +37,25 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
         run: |
+          if [ -z "$VM_HOST" ]; then
+            echo "::error::Missing GitHub secret: AZURE_VM_HOST (should be 52.253.105.66)"
+            exit 1
+          fi
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::Missing GitHub secret: AZURE_VM_SSH_KEY (paste full contents of capstone-vm_key.pem)"
+            exit 1
+          fi
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 15 -H "$VM_HOST" >> ~/.ssh/known_hosts
 
       - name: Upload built Vite assets
         env:
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
           VM_USER: ${{ secrets.AZURE_VM_USER || 'azureuser' }}
         run: |
+          ssh -i ~/.ssh/id_rsa "${VM_USER}@${VM_HOST}" "rm -rf ~/Capstone/public/build"
           scp -r -i ~/.ssh/id_rsa public/build "${VM_USER}@${VM_HOST}:~/Capstone/public/"
 
       - name: Pull code and restart container on Azure VM
@@ -59,8 +68,8 @@ jobs:
             set -e
             cd ~/Capstone
             git fetch origin
-            git checkout ${BRANCH}
-            git pull origin ${BRANCH}
+            git checkout -f ${BRANCH}
+            git reset --hard origin/${BRANCH}
             chmod +x scripts/deploy.sh
             docker build -t capstone-app .
             docker rm -f capstone || true
