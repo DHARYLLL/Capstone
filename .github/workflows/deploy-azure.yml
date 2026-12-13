@@ -58,6 +58,24 @@ jobs:
           ssh -i ~/.ssh/id_rsa "${VM_USER}@${VM_HOST}" "rm -rf ~/Capstone/public/build"
           scp -r -i ~/.ssh/id_rsa public/build "${VM_USER}@${VM_HOST}:~/Capstone/public/"
 
+      - name: Sync production .env (optional)
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USER: ${{ secrets.AZURE_VM_USER || 'azureuser' }}
+          PROD_ENV_FILE: ${{ secrets.PROD_ENV_FILE }}
+        run: |
+          if [ -z "$PROD_ENV_FILE" ]; then
+            echo "PROD_ENV_FILE secret not set — keeping existing ~/Capstone/.env on VM."
+            exit 0
+          fi
+          tmp_env=$(mktemp)
+          trap 'rm -f "$tmp_env"' EXIT
+          chmod 600 "$tmp_env"
+          printf '%s\n' "$PROD_ENV_FILE" | tr -d '\r' > "$tmp_env"
+          scp -i ~/.ssh/id_rsa "$tmp_env" "${VM_USER}@${VM_HOST}:~/Capstone/.env.tmp"
+          ssh -i ~/.ssh/id_rsa "${VM_USER}@${VM_HOST}" "chmod 600 ~/Capstone/.env.tmp && mv ~/Capstone/.env.tmp ~/Capstone/.env"
+          echo "Updated ~/Capstone/.env from PROD_ENV_FILE secret."
+
       - name: Pull code and restart container on Azure VM
         env:
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
