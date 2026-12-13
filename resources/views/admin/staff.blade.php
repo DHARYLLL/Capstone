@@ -269,7 +269,6 @@
                     <select id="staff-role" name="role" required class="w-full rounded-lg border border-edge bg-panel-alt px-3.5 py-2.5 text-sm text-copy transition focus:border-accent-red focus:outline-none">
                         <option value="" disabled @selected(! old('role'))>Select Role...</option>
                         <option value="Administrator" @selected(old('role') === 'Administrator')>Administrator</option>
-                        <option value="Staff" @selected(old('role') === 'Staff')>Staff</option>
                         <option value="Lead Operator" @selected(old('role') === 'Lead Operator')>Lead Operator</option>
                     </select>
                     @error('role')
@@ -329,9 +328,7 @@
                     <select id="edit-staff-role" name="role" required
                         class="w-full rounded-lg border border-edge bg-panel-alt px-3.5 py-2.5 text-sm text-copy transition focus:border-accent-red focus:outline-none">
                         <option value="Administrator">Administrator</option>
-                        <option value="Staff">Staff</option>
                         <option value="Lead Operator">Lead Operator</option>
-                        <option value="agent">agent</option>
                     </select>
                 </div>
                 <div class="flex items-center justify-end gap-2 border-t border-edge pt-4">

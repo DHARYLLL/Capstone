@@ -168,7 +168,7 @@ Route::prefix('admin')
 // ── Staff panel (Protected Chat & Handoff Console) ──────────────────────────────────────────────
 Route::prefix('staff')
     ->name('staff.')
-    ->middleware(['auth', 'role:Administrator,business_owner,Lead Operator'])
+    ->middleware(['auth', 'role:Administrator,Lead Operator'])
     ->group(function () {
 
     Route::get('/chat', [StaffChatController::class, 'index'])->name('chat');

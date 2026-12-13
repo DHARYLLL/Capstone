@@ -20,8 +20,6 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = StaffRole::ADMINISTRATOR->value;
 
-    public const ROLE_BUSINESS_OWNER = StaffRole::BUSINESS_OWNER->value;
-
     public const ROLE_OPERATOR = StaffRole::LEAD_OPERATOR->value;
 
     /**
@@ -111,10 +109,7 @@ class User extends Authenticatable
 
     public function isTenantUser(): bool
     {
-        return in_array(StaffRole::normalize($this->role), [
-            StaffRole::BUSINESS_OWNER->value,
-            StaffRole::LEAD_OPERATOR->value,
-        ], true);
+        return StaffRole::normalize($this->role) === StaffRole::LEAD_OPERATOR->value;
     }
 
     protected function role(): \Illuminate\Database\Eloquent\Casts\Attribute

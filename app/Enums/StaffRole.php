@@ -5,7 +5,6 @@ namespace App\Enums;
 enum StaffRole: string
 {
     case ADMINISTRATOR = 'Administrator';
-    case BUSINESS_OWNER = 'business_owner';
     case LEAD_OPERATOR = 'Lead Operator';
 
     /**
@@ -15,8 +14,7 @@ enum StaffRole: string
     {
         return match (strtolower(trim((string) $role))) {
             'admin', 'administrator' => self::ADMINISTRATOR->value,
-            'business_owner', 'owner' => self::BUSINESS_OWNER->value,
-            'agent', 'staff', 'lead operator', 'operator' => self::LEAD_OPERATOR->value,
+            'agent', 'staff', 'lead operator', 'operator', 'business_owner', 'owner' => self::LEAD_OPERATOR->value,
             default => $role !== null ? trim($role) : null,
         };
     }
