@@ -355,7 +355,12 @@ class ChatbotController extends Controller
 
             $knowledgeBase = $candidateRows->pluck('content')->implode("\n\n");
 
-            $historyMessages = $session->chatMessages()->latest()->limit(8)->get()->reverse();
+            $historyMessages = $session->chatMessages()
+                ->where('created_at', '>=', now()->subHours(24))
+                ->latest()
+                ->limit(8)
+                ->get()
+                ->reverse();
             $conversationContext = '';
 
             foreach ($historyMessages as $historyMessage) {
@@ -440,11 +445,25 @@ class ChatbotController extends Controller
         $session = $sessionQuery->firstOrFail();
 
         $messagesQuery = $session->chatMessages()
-            ->with('chatFeedback')
-            ->orderBy('created_at');
+            ->with('chatFeedback');
 
         if ($session->handed_off_at) {
             $messagesQuery = $messagesQuery->where('created_at', '>=', $session->handed_off_at);
+        }
+
+        if ($request->filled('after_id')) {
+            $messages = $messagesQuery
+                ->where('id', '>', (int) $request->query('after_id'))
+                ->orderBy('id')
+                ->get();
+        } else {
+            $messages = $messagesQuery
+                ->where('created_at', '>=', now()->subHours(24))
+                ->latest('id')
+                ->limit(40)
+                ->get()
+                ->reverse()
+                ->values();
         }
 
         $agentTyping = Cache::has("session_{$session->id}_typing_agent");
@@ -454,7 +473,7 @@ class ChatbotController extends Controller
             'assigned_user_id' => $session->assigned_user_id ?? null,
             'handed_off_at' => $session->handed_off_at?->toISOString(),
             'agent_typing' => $agentTyping,
-            'messages' => $messagesQuery->get()->map(function ($message) {
+            'messages' => $messages->map(function ($message) {
                 return [
                     'id' => $message->id,
                     'chat_session_id' => $message->chat_session_id,

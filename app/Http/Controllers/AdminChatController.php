@@ -48,12 +48,37 @@ class AdminChatController extends Controller
         ]);
     }
 
-    public function messages(int $sessionId): JsonResponse
+    public function messages(Request $request, int $sessionId): JsonResponse
     {
         $session = $this->resolveSessionById($sessionId);
 
+        $messagesQuery = $session->chatMessages();
+        if ($request->filled('after_id')) {
+            $messages = $messagesQuery
+                ->where('id', '>', (int) $request->query('after_id'))
+                ->orderBy('id')
+                ->get();
+        } else {
+            $messages = $messagesQuery
+                ->where('created_at', '>=', now()->subHours(24))
+                ->latest('id')
+                ->limit(50)
+                ->get()
+                ->reverse()
+                ->values();
+
+            if ($messages->isEmpty()) {
+                $messages = $session->chatMessages()
+                    ->latest('id')
+                    ->limit(20)
+                    ->get()
+                    ->reverse()
+                    ->values();
+            }
+        }
+
         return response()->json([
-            'data' => $session->chatMessages()->oldest('created_at')->get()->map(static fn (ChatMessage $message): array => [
+            'data' => $messages->map(static fn (ChatMessage $message): array => [
                 'id' => $message->id,
                 'sender_type' => $message->sender_type,
                 'message_text' => $message->message_text,

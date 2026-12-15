@@ -249,6 +249,7 @@
         const contactInfoUrl = @json(route('chatbot.contact-info'));
         const cancelHandoffUrl = @json(route('chatbot.cancel-handoff'));
         const renderedIds = new Set();
+        let highestRenderedMessageId = 0;
         const sessionStorageKey = 'session_token_unit_{{ (int) ($businessUnit->id ?? 0) }}';
         const businessSlug = '{{ $slug ?? ($businessUnit->slug ?? "dariv") }}';
         const companyContactMap = {
@@ -427,6 +428,7 @@
             const orderedMessages = sortByCreatedAt(messages ?? []);
             messageContainer.innerHTML = '';
             renderedIds.clear();
+            highestRenderedMessageId = 0;
 
             orderedMessages.forEach((message) => {
                 appendMessageIfNew(message);
@@ -647,6 +649,7 @@
             }
 
             renderedIds.add(String(messageId));
+            highestRenderedMessageId = Math.max(highestRenderedMessageId, Number(messageId) || 0);
             const senderType = message.sender_type ?? 'customer';
             return appendBubble(
                 message.message_text,
@@ -784,7 +787,10 @@
             activePollController = controller;
 
             try {
-                const response = await fetch(`/get-messages/${encodeURIComponent(sessionId)}`, {
+                const afterId = new URLSearchParams({
+                    after_id: String(highestRenderedMessageId),
+                });
+                const response = await fetch(`/get-messages/${encodeURIComponent(sessionId)}?${afterId}`, {
                     headers: { 'Accept': 'application/json' },
                     signal: controller.signal,
                 });
@@ -1204,6 +1210,7 @@
                 if (customerMessageId) {
                     customerBubble.dataset.messageId = String(customerMessageId);
                     renderedIds.add(String(customerMessageId));
+                    highestRenderedMessageId = Math.max(highestRenderedMessageId, Number(customerMessageId) || 0);
                 }
 
                 if (isHumanHandoffStatus(payload.status)) {
@@ -1225,6 +1232,7 @@
                         payload.message_id,
                         { triggerHandoffPrompt: payload.trigger_handoff_prompt === true },
                     );
+                    highestRenderedMessageId = Math.max(highestRenderedMessageId, Number(payload.message_id) || 0);
                     lastKnownSessionStatus = 'bot_active';
                     handleSessionStatusChange('bot_active');
                     chatStatus.textContent = 'Response generated.';

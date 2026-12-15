@@ -252,6 +252,8 @@
         const csrfToken = csrfMeta?.getAttribute('content') || '{{ csrf_token() }}';
         let activeId = null;
         let activeSession = null;
+        let activeHistoryLoaded = false;
+        let highestRenderedMessageId = 0;
         let allSessions = [];
 
         const emptyAvatarSvg = `
@@ -262,6 +264,13 @@
 
         function sessionUrl(template, id) {
             return template.replace('__SESSION__', id);
+        }
+
+        function messagesPollingUrl(id) {
+            const params = new URLSearchParams({
+                after_id: String(highestRenderedMessageId),
+            });
+            return `${sessionUrl(chatRoutes.messages, id)}?${params}`;
         }
 
         function escapeHtml(value) {
@@ -497,6 +506,8 @@
 
             activeId = sessionId;
             activeSession = null;
+            activeHistoryLoaded = false;
+            highestRenderedMessageId = 0;
             showMobileChatPane();
             document.getElementById('chat-empty-state')?.classList.add('hidden');
 
@@ -510,6 +521,7 @@
                 renderQueue(allSessions);
                 updateHeader();
                 renderTimeline(messages.data);
+                activeHistoryLoaded = true;
                 updateControls();
                 updateDossier();
             } catch (error) {
@@ -592,18 +604,26 @@
             }
         }
 
-        function renderTimeline(messages = []) {
+        function renderTimeline(messages = [], appendOnly = false) {
             const timeline = document.getElementById('chat-timeline');
             if (!timeline) return;
-            timeline.innerHTML = '';
+            if (!appendOnly) {
+                timeline.innerHTML = '';
+                highestRenderedMessageId = 0;
+            }
 
             const latestIntent = [...messages].reverse().find(m => m.intent)?.intent;
             const dossierIntent = document.getElementById('dossier-intent');
-            if (dossierIntent) {
+            if (dossierIntent && (latestIntent || !appendOnly)) {
                 dossierIntent.textContent = latestIntent || 'Unclassified';
             }
 
             messages.forEach(message => {
+                const messageId = Number(message.id);
+                if (appendOnly && Number.isFinite(messageId) && messageId <= highestRenderedMessageId) {
+                    return;
+                }
+
                 const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 const sender = message.sender_type;
                 const element = document.createElement('div');
@@ -660,6 +680,9 @@
                     }
                 }
                 timeline.appendChild(element);
+                if (Number.isFinite(messageId)) {
+                    highestRenderedMessageId = Math.max(highestRenderedMessageId, messageId);
+                }
             });
             timeline.scrollTop = timeline.scrollHeight;
         }
@@ -667,6 +690,8 @@
         function resetChat() {
             activeId = null;
             activeSession = null;
+            activeHistoryLoaded = false;
+            highestRenderedMessageId = 0;
             showMobileQueuePane();
             document.getElementById('chat-empty-state')?.classList.remove('hidden');
             document.getElementById('active-client-name').textContent = 'No Chat Selected';
@@ -759,8 +784,8 @@
                     body: JSON.stringify({ message: text })
                 });
                 input.value = '';
-                const messages = await requestJson(sessionUrl(chatRoutes.messages, activeId));
-                renderTimeline(messages.data);
+                const messages = await requestJson(messagesPollingUrl(activeId));
+                renderTimeline(messages.data, true);
             } catch (error) {
                 console.error('Reply failed:', error);
                 alert(error.message);
@@ -772,13 +797,13 @@
             await refreshQueue();
             const selectedSessionId = activeSession?.id ?? activeId;
 
-            if (!selectedSessionId) return;
+            if (!selectedSessionId || !activeHistoryLoaded) return;
 
             try {
                 const response = await requestJson(
-                    sessionUrl(chatRoutes.messages, selectedSessionId)
+                    messagesPollingUrl(selectedSessionId)
                 );
-                renderTimeline(response.data);
+                renderTimeline(response.data, true);
             } catch (error) {
                 console.error(error);
             }

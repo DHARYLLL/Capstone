@@ -320,6 +320,8 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         let activeId = null;
         let activeSession = null;
+        let activeHistoryLoaded = false;
+        let highestRenderedMessageId = 0;
         let allSessions = [];
         let searchQuery = '';
         let soundAlerts = true;
@@ -327,6 +329,13 @@
 
         function sessionUrl(template, id) {
             return template.replace('__SESSION__', id);
+        }
+
+        function messagesPollingUrl(id) {
+            const params = new URLSearchParams({
+                after_id: String(highestRenderedMessageId),
+            });
+            return `${sessionUrl(chatRoutes.messages, id)}?${params}`;
         }
 
         async function requestJson(url, options = {}) {
@@ -543,6 +552,8 @@
 
         async function selectChat(id) {
             activeId = id;
+            activeHistoryLoaded = false;
+            highestRenderedMessageId = 0;
             document.getElementById('chat-empty-state').classList.add('hidden');
             showMobileChat();
 
@@ -556,6 +567,7 @@
                 renderQueue(allSessions);
                 updateHeader();
                 renderTimeline(messages.data);
+                activeHistoryLoaded = true;
                 updateControls();
                 updateDossier();
             } catch (err) {
@@ -611,16 +623,24 @@
                 : 'Claim this conversation to reply...';
         }
 
-        function renderTimeline(messages = []) {
+        function renderTimeline(messages = [], appendOnly = false) {
             const timeline = document.getElementById('chat-timeline');
-            timeline.innerHTML = '';
+            if (!appendOnly) {
+                timeline.innerHTML = '';
+                highestRenderedMessageId = 0;
+            }
             const latestIntent = [...messages].reverse().find(m => m.intent)?.intent;
             const dossierIntent = document.getElementById('dossier-intent');
-            if (dossierIntent) {
+            if (dossierIntent && (latestIntent || !appendOnly)) {
                 dossierIntent.textContent = latestIntent || 'Unclassified';
             }
 
             messages.forEach(message => {
+                const messageId = Number(message.id);
+                if (appendOnly && Number.isFinite(messageId) && messageId <= highestRenderedMessageId) {
+                    return;
+                }
+
                 const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                 const sender = message.sender_type;
                 const element = document.createElement('div');
@@ -677,6 +697,9 @@
                     }
                 }
                 timeline.appendChild(element);
+                if (Number.isFinite(messageId)) {
+                    highestRenderedMessageId = Math.max(highestRenderedMessageId, messageId);
+                }
             });
             timeline.scrollTop = timeline.scrollHeight;
         }
@@ -684,6 +707,8 @@
         function resetChat() {
             activeId = null;
             activeSession = null;
+            activeHistoryLoaded = false;
+            highestRenderedMessageId = 0;
             document.getElementById('chat-empty-state').classList.remove('hidden');
             document.getElementById('active-client-name').textContent = 'No Active Conversation';
             document.getElementById('active-client-status').textContent = 'Select a conversation from the queue to monitor or reply';
@@ -775,8 +800,8 @@
                     method: 'POST',
                     body: JSON.stringify({ message })
                 });
-                const response = await requestJson(sessionUrl(chatRoutes.messages, activeId));
-                renderTimeline(response.data);
+                const response = await requestJson(messagesPollingUrl(activeId));
+                renderTimeline(response.data, true);
             } catch (err) {
                 alert(err.message);
             }
@@ -786,10 +811,10 @@
         refreshQueue();
         setInterval(async () => {
             await refreshQueue();
-            if (activeId) {
+            if (activeId && activeHistoryLoaded) {
                 try {
-                    const response = await requestJson(sessionUrl(chatRoutes.messages, activeId));
-                    renderTimeline(response.data);
+                    const response = await requestJson(messagesPollingUrl(activeId));
+                    renderTimeline(response.data, true);
                 } catch (err) {
                     console.error(err);
                 }

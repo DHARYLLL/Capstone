@@ -71,16 +71,41 @@ class StaffChatController extends Controller
         ]);
     }
 
-    public function messages(int $sessionId): JsonResponse
+    public function messages(Request $request, int $sessionId): JsonResponse
     {
         $this->touchLastSeen();
         $session = $this->resolveSessionById($sessionId);
         $this->ensureCompanySession($session);
 
+        $messagesQuery = $session->chatMessages();
+        if ($request->filled('after_id')) {
+            $messages = $messagesQuery
+                ->where('id', '>', (int) $request->query('after_id'))
+                ->orderBy('id')
+                ->get();
+        } else {
+            $messages = $messagesQuery
+                ->where('created_at', '>=', now()->subHours(24))
+                ->latest('id')
+                ->limit(50)
+                ->get()
+                ->reverse()
+                ->values();
+
+            if ($messages->isEmpty()) {
+                $messages = $session->chatMessages()
+                    ->latest('id')
+                    ->limit(20)
+                    ->get()
+                    ->reverse()
+                    ->values();
+            }
+        }
+
         $customerTyping = Cache::has("session_{$session->id}_typing_customer");
 
         return response()->json([
-            'data' => $session->chatMessages()->oldest('created_at')->get(),
+            'data' => $messages,
             'customer_typing' => $customerTyping,
         ]);
     }
