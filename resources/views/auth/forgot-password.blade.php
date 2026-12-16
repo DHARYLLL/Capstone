@@ -175,55 +175,60 @@
     </style>
 </head>
 
-<body class="bg-[var(--bg-canvas)] font-sans text-[var(--text-main)] antialiased min-h-screen flex relative selection:bg-[var(--brand-red)] selection:text-white">
+<body class="bg-[var(--bg-surface)] font-sans text-[var(--text-main)] antialiased min-h-screen lg:h-full grid grid-cols-1 lg:grid-cols-2 lg:overflow-hidden relative selection:bg-[var(--brand-red)] selection:text-white">
 
-    {{-- Centered Card --}}
-    <div class="relative z-10 w-full flex items-center justify-center px-6 py-12">
+    {{-- ══════════════════════════════════════════════════════════════════════════
+         RIGHT PANEL — Open Password Recovery Canvas
+    ══════════════════════════════════════════════════════════════════════════ --}}
+    <div class="relative z-10 lg:order-2 flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-full bg-[var(--bg-surface)] px-6 sm:px-12 lg:px-14 xl:px-20 py-6 sm:py-8">
 
-        <div class="w-full max-w-[420px]
-                    rounded-xl bg-[var(--bg-surface)]
-                    border border-[var(--border-line)]
-                    px-7 py-8 sm:px-9 space-y-6">
-
-            {{-- Brand Mark + Theme Toggle --}}
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg
-                                border border-[var(--brand-red-border)] bg-[var(--bg-surface-alt)]
-                                text-xs font-bold text-[var(--brand-red)] select-none">
-                        R
-                    </div>
-                    <div class="flex flex-col min-w-0 leading-none">
-                        <span class="truncate text-sm font-semibold text-[var(--text-main)] tracking-tight">Project RED</span>
-                        <span class="truncate text-[11px] font-medium text-[var(--text-muted)] mt-1">DARiV Support Console</span>
-                    </div>
-                </div>
-
-                <button type="button"
-                        onclick="window.toggleProjectRedTheme()"
-                        aria-label="Toggle color theme"
-                        title="Toggle color theme"
-                        class="flex h-11 w-11 sm:h-8 sm:w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg
-                               border border-[var(--border-line)] bg-[var(--bg-surface-alt)] text-[var(--text-sub)]
-                               hover:border-[var(--border-line-strong)] hover:text-[var(--text-main)]
-                               focus:outline-none focus:ring-2 focus:ring-[var(--brand-red-soft)]
-                               transition-colors duration-150">
-                    <svg id="theme-icon-sun" class="hidden h-4 w-4 dark:block" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-                    </svg>
-                    <svg id="theme-icon-moon" class="block h-4 w-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-                    </svg>
-                </button>
+        {{-- Top Utility Bar: Mobile Logo + Theme Toggle --}}
+        <div class="flex items-center justify-between gap-4">
+            <div class="lg:hidden min-w-0">
+                <img
+                    src="{{ asset('images/logo/logo-with-name-light.png') }}"
+                    alt="Project RED — Conversational AI Support"
+                    class="h-8 w-auto object-contain dark:hidden select-none"
+                >
+                <img
+                    src="{{ asset('images/logo/logo-with-name-dark.png') }}"
+                    alt="Project RED — Conversational AI Support"
+                    class="hidden h-8 w-auto object-contain dark:block select-none"
+                >
             </div>
+            <div class="hidden lg:block"></div>
 
-            {{-- Heading --}}
-            <div class="space-y-1">
-                <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-main)] leading-tight">
-                    Forgot your password?
+            <button type="button"
+                    onclick="window.toggleProjectRedTheme()"
+                    aria-label="Toggle color theme"
+                    title="Toggle color theme"
+                    class="flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg
+                           border border-[var(--border-line)] bg-[var(--bg-surface-alt)] text-[var(--text-sub)]
+                           hover:border-[var(--border-line-strong)] hover:text-[var(--text-main)]
+                           focus:outline-none focus:ring-2 focus:ring-[var(--brand-red-soft)]
+                           transition-colors duration-150">
+                <svg id="theme-icon-sun" class="hidden h-4 w-4 dark:block" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                </svg>
+                <svg id="theme-icon-moon" class="block h-4 w-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                </svg>
+            </button>
+        </div>
+
+        {{-- Centered Recovery Stack --}}
+        <div class="w-full max-w-[400px] mx-auto my-auto py-8 space-y-6">
+
+            {{-- Editorial Heading --}}
+            <div class="space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--brand-red)]">
+                    Password Recovery
+                </p>
+                <h1 class="text-3xl font-bold tracking-tight text-[var(--text-main)] leading-tight">
+                    Forgot password?
                 </h1>
                 <p class="text-sm text-[var(--text-sub)] leading-relaxed">
-                    Enter your email and we'll send you a link to reset your password.
+                    Enter your workspace email and we'll send you a link to reset your password.
                 </p>
             </div>
 
@@ -305,17 +310,79 @@
                 </button>
             </form>
 
-            {{-- Back to login --}}
-            <p class="text-center text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border-line)]">
-                Remember your password?
-                <a href="{{ route('login') }}"
-                   class="font-medium text-[var(--brand-red)] hover:text-[var(--brand-red-hover)] hover:underline underline-offset-2 transition-colors cursor-pointer">
-                    Back to sign in
+            {{-- Hairline Divider & Security Microcopy --}}
+            <div class="pt-5 border-t border-[var(--border-line)] space-y-3">
+                <div class="flex items-start gap-2.5 text-[11px] text-[var(--text-muted)] leading-relaxed">
+                    <svg class="h-4 w-4 shrink-0 mt-0.5 text-[var(--brand-red)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <p>
+                        Reset links are single-use and expire promptly for workspace security.
+                    </p>
+                </div>
+
+                <p class="text-xs text-[var(--text-muted)]">
+                    Remember your password?
+                    <a href="{{ route('login') }}"
+                       class="font-medium text-[var(--brand-red)] hover:text-[var(--brand-red-hover)] hover:underline underline-offset-2 transition-colors cursor-pointer">
+                        Back to sign in
+                    </a>
+                </p>
+            </div>
+
+        </div>{{-- /centered stack --}}
+
+        {{-- Bottom Spacer for balanced vertical centering --}}
+        <div class="hidden sm:block h-4" aria-hidden="true"></div>
+
+    </div>{{-- /right panel --}}
+
+    {{-- ══════════════════════════════════════════════════════════════════════════
+         LEFT PANEL — Full-Bleed Brand & Visual Hero (hidden on mobile)
+    ══════════════════════════════════════════════════════════════════════════ --}}
+    <div class="hidden lg:flex lg:order-1 relative z-10 h-full overflow-hidden bg-[#0E1117] group">
+
+        {{-- Full-bleed hero image --}}
+        <img
+            src="{{ asset('images/login-hero.jpg') }}"
+            alt=""
+            role="presentation"
+            class="absolute inset-0 w-full h-full object-cover object-center block
+                   group-hover:scale-[1.02] transition-transform duration-700 ease-out">
+
+        {{-- Subtle dark scrim for crisp text legibility without hiding the crimson glass --}}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20"></div>
+
+        {{-- Overlay Content --}}
+        <div class="relative z-10 flex flex-col justify-between w-full h-full p-10 xl:p-14">
+
+            {{-- Top-Left: Project RED Transparent Logo --}}
+            <div>
+                <a href="{{ url('/') }}" class="inline-block focus:outline-none">
+                    <img
+                        src="{{ asset('images/logo/logo-with-name-dark.png') }}"
+                        alt="Project RED — Conversational AI Support"
+                        class="h-10 xl:h-11 w-auto object-contain select-none drop-shadow-sm"
+                    >
                 </a>
-            </p>
+            </div>
+
+            {{-- Lower-Left: Editorial Headline Stack --}}
+            <div class="max-w-lg space-y-4 pb-2">
+                <div class="h-[2px] w-9 bg-[var(--brand-red)]"></div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
+                    Account Recovery
+                </p>
+                <h2 class="text-4xl xl:text-[42px] font-bold text-white tracking-tight leading-[1.12]">
+                    Regain secure workspace access.
+                </h2>
+                <p class="text-sm xl:text-[15px] text-white/70 leading-relaxed max-w-md">
+                    Verify your operator email address to receive a one-time password reset link.
+                </p>
+            </div>
 
         </div>
-    </div>
+    </div>{{-- /left panel --}}
 
     <script>
         document.querySelector('form').addEventListener('submit', function () {
