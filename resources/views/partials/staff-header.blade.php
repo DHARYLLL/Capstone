@@ -6,7 +6,7 @@
     $userInitials = strtoupper(substr($userName, 0, 2));
 @endphp
 
-<header class="sticky top-0 z-30 flex h-14 items-center border-b border-edge bg-shell/95 backdrop-blur-md">
+<header class="sticky top-0 z-30 flex h-14 items-center border-b border-edge bg-shell/95 backdrop-blur-md md:hidden">
     <div class="flex w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <!-- Left: Mobile Drawer Trigger, Inline Breadcrumb & Page Title -->
         <div class="flex min-w-0 items-center gap-3">
