@@ -10,7 +10,7 @@
             <div class="flex flex-wrap items-center gap-2.5">
                 <p class="text-xs text-copy-sub">Manage operators, credentials, and access permissions.</p>
                 <span class="inline-flex items-center rounded-full border border-edge bg-panel-alt px-2.5 py-0.5 text-xs font-semibold text-copy-sub tabular-nums">
-                    {{ count($staffMembers) }} Members
+                    {{ $staffCounts['total'] }} Members
                 </span>
             </div>
 
@@ -26,10 +26,10 @@
         </div>
 
         @php
-            $activeCount = collect($staffMembers)->where('status', 'Active')->count();
-            $onlineCount = collect($staffMembers)->where('status', 'Online')->count();
-            $offlineCount = collect($staffMembers)->where('status', 'Offline')->count();
-            $terminatedCount = collect($staffMembers)->where('status', 'Terminated')->count();
+            $activeCount = $staffCounts['active'];
+            $onlineCount = $staffCounts['online'];
+            $offlineCount = $staffCounts['offline'];
+            $terminatedCount = $staffCounts['terminated'];
         @endphp
 
         <!-- Quick Metrics Overview -->
@@ -203,6 +203,8 @@
                     </tbody>
                 </table>
             </div>
+
+            @include('partials.pagination', ['paginator' => $staffMembers, 'label' => 'members'])
         </div>
     </div>
 

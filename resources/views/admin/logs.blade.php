@@ -214,11 +214,7 @@
             </table>
         </div>
 
-        @if ($logs->hasPages())
-            <div class="border-t border-edge p-4 sm:px-6">
-                {{ $logs->links() }}
-            </div>
-        @endif
+        @include('partials.pagination', ['paginator' => $logs, 'label' => 'logs'])
     </section>
 </div>
 

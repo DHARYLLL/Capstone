@@ -286,11 +286,7 @@
             </table>
         </div>
 
-        @if ($chunks->hasPages())
-            <div class="border-t border-edge p-4 sm:px-6">
-                {{ $chunks->links() }}
-            </div>
-        @endif
+        @include('partials.pagination', ['paginator' => $chunks, 'label' => 'chunks'])
     </section>
 </div>
 
@@ -675,29 +671,43 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentParsedText = '';
     const maxFileSize     = 25 * 1024 * 1024;
 
-    // View toggle (Cards vs Table)
+    // View toggle (Cards vs Table) with localStorage persistence across pagination
     const viewCardBtn  = document.getElementById('view-card-btn');
     const viewTableBtn = document.getElementById('view-table-btn');
     const cardGrid     = document.getElementById('chunks-card-grid');
     const tableView    = document.getElementById('chunks-table-view');
+    const VIEW_MODE_KEY = 'project_red_kb_view_mode';
 
-    viewCardBtn?.addEventListener('click', () => {
-        viewCardBtn.classList.add('active', 'bg-accent-red', 'text-white');
-        viewCardBtn.classList.remove('text-copy-sub', 'hover:text-copy');
-        viewTableBtn.classList.remove('active', 'bg-accent-red', 'text-white');
-        viewTableBtn.classList.add('text-copy-sub', 'hover:text-copy');
-        cardGrid.classList.remove('hidden');
-        tableView.classList.add('hidden');
-    });
+    function setKnowledgeViewMode(mode) {
+        const isTable = mode === 'table';
+        viewCardBtn?.classList.toggle('active', !isTable);
+        viewCardBtn?.classList.toggle('bg-accent-red', !isTable);
+        viewCardBtn?.classList.toggle('text-white', !isTable);
+        viewCardBtn?.classList.toggle('text-copy-sub', isTable);
+        viewCardBtn?.classList.toggle('hover:text-copy', isTable);
 
-    viewTableBtn?.addEventListener('click', () => {
-        viewTableBtn.classList.add('active', 'bg-accent-red', 'text-white');
-        viewTableBtn.classList.remove('text-copy-sub', 'hover:text-copy');
-        viewCardBtn.classList.remove('active', 'bg-accent-red', 'text-white');
-        viewCardBtn.classList.add('text-copy-sub', 'hover:text-copy');
-        tableView.classList.remove('hidden');
-        cardGrid.classList.add('hidden');
-    });
+        viewTableBtn?.classList.toggle('active', isTable);
+        viewTableBtn?.classList.toggle('bg-accent-red', isTable);
+        viewTableBtn?.classList.toggle('text-white', isTable);
+        viewTableBtn?.classList.toggle('text-copy-sub', !isTable);
+        viewTableBtn?.classList.toggle('hover:text-copy', !isTable);
+
+        cardGrid?.classList.toggle('hidden', isTable);
+        tableView?.classList.toggle('hidden', !isTable);
+
+        try {
+            localStorage.setItem(VIEW_MODE_KEY, isTable ? 'table' : 'cards');
+        } catch (e) {}
+    }
+
+    try {
+        if (localStorage.getItem(VIEW_MODE_KEY) === 'table') {
+            setKnowledgeViewMode('table');
+        }
+    } catch (e) {}
+
+    viewCardBtn?.addEventListener('click', () => setKnowledgeViewMode('cards'));
+    viewTableBtn?.addEventListener('click', () => setKnowledgeViewMode('table'));
 
     // Client-side Search & BU filtering
     const searchInput = document.getElementById('chunk-search-input');

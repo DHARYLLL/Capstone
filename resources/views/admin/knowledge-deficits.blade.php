@@ -250,11 +250,7 @@
             </table>
         </div>
 
-        @if ($deficits->hasPages())
-            <div class="border-t border-edge p-4 sm:px-6">
-                {{ $deficits->links() }}
-            </div>
-        @endif
+        @include('partials.pagination', ['paginator' => $deficits, 'label' => 'deficits'])
     </section>
 </div>
 
