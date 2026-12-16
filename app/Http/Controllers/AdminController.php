@@ -36,7 +36,8 @@ class AdminController extends Controller
             ->where('company_id', $companyId)
             ->with('businessUnit')
             ->latest()
-            ->paginate(15);
+            ->paginate(12)
+            ->withQueryString();
 
         $businessUnits = BusinessUnit::query()
             ->where('company_id', $companyId)

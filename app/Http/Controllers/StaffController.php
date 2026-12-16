@@ -14,16 +14,29 @@ class StaffController extends Controller
 {
     public function index(): View|RedirectResponse
     {
-        $staffMembers = User::withTrashed()
+        $staffQuery = User::withTrashed()
             ->with(['chatSessions' => fn ($query) => $query->whereIn('status', ['handed_off', 'human_active'])])
-            ->orderBy('name')
-            ->get()
-            ->map(fn (User $user): array => [
+            ->orderBy('name');
+
+        $statuses = (clone $staffQuery)->get()->map(fn (User $user): string => $user->currentStatus());
+
+        $staffCounts = [
+            'total'      => $statuses->count(),
+            'active'     => $statuses->filter(fn (string $status): bool => $status === 'Active')->count(),
+            'online'     => $statuses->filter(fn (string $status): bool => $status === 'Online')->count(),
+            'offline'    => $statuses->filter(fn (string $status): bool => $status === 'Offline')->count(),
+            'terminated' => $statuses->filter(fn (string $status): bool => $status === 'Terminated')->count(),
+        ];
+
+        $staffMembers = $staffQuery
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (User $user): array => [
                 'user' => $user,
                 'status' => $user->currentStatus(),
             ]);
 
-        return view('admin.staff', compact('staffMembers'));
+        return view('admin.staff', compact('staffMembers', 'staffCounts'));
     }
 
     public function store(Request $request): RedirectResponse
