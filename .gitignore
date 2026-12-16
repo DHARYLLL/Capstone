@@ -26,3 +26,4 @@ graphify-out/
 .agents/rules/graphify.md
 .agents/workflows/graphify.md
 .agent/
+SSH_GUIDE.md
