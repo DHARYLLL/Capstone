@@ -387,11 +387,7 @@ class ChatbotController extends Controller
                 "CONVERSATION HISTORY:\n{$conversationContext}\n" .
                 "USER QUESTION:\n{$promptText}";
 
-            $response = retry(
-                [200, 400, 800],
-                fn () => Gemini::generativeModel('gemini-3.6-flash')->generateContent($fullPrompt),
-                when: fn (Throwable $exception): bool => $this->shouldRetryGemini($exception),
-            );
+            $response = $this->generateGeminiContent($fullPrompt);
             $rawResponse = $this->extractGeminiText($response);
 
             if ($rawResponse === '') {
@@ -793,11 +789,8 @@ class ChatbotController extends Controller
         $systemInstructions .= $knowledgeText;
 
         try {
-            $response = retry(
-                [200, 400, 800],
-                fn () => Gemini::generativeModel('gemini-3.6-flash')
-                    ->generateContent($systemInstructions . "\n\nUSER QUESTION:\n" . $prompt),
-                when: fn (Throwable $exception): bool => $this->shouldRetryGemini($exception),
+            $response = $this->generateGeminiContent(
+                $systemInstructions . "\n\nUSER QUESTION:\n" . $prompt,
             );
 
             $rawResponse = $this->extractGeminiText($response);
@@ -925,12 +918,7 @@ class ChatbotController extends Controller
             "CUSTOMER QUESTION:\n{$prompt}";
 
         try {
-            $response = retry(
-                [200, 400, 800],
-                fn () => Gemini::generativeModel('gemini-3.6-flash')
-                    ->generateContent($classificationPrompt),
-                when: fn (Throwable $exception): bool => $this->shouldRetryGemini($exception),
-            );
+            $response = $this->generateGeminiContent($classificationPrompt);
 
             $json = $this->parseJsonObject($this->extractGeminiText($response));
             $businessUnitId = filter_var($json['business_unit_id'] ?? null, FILTER_VALIDATE_INT);
@@ -1192,6 +1180,36 @@ class ChatbotController extends Controller
             throw new \RuntimeException(
                 "Embedding generation failed. Correlation ID: {$correlationId}",
                 previous: $e,
+            );
+        }
+    }
+
+    private function generateGeminiContent(string $prompt): mixed
+    {
+        $primaryModel = trim((string) config('gemini.model', 'gemini-3.6-flash')) ?: 'gemini-3.6-flash';
+        $fallbackModel = trim((string) config('gemini.fallback_model', 'gemini-2.5-flash'));
+
+        try {
+            return retry(
+                [200, 400, 800],
+                fn () => Gemini::generativeModel($primaryModel)->generateContent($prompt),
+                when: fn (Throwable $exception): bool => $this->shouldRetryGemini($exception),
+            );
+        } catch (Throwable $primaryException) {
+            if ($fallbackModel === '' || $fallbackModel === $primaryModel) {
+                throw $primaryException;
+            }
+
+            logger()->warning('Primary Gemini model failed; retrying with fallback model.', [
+                'primary_model' => $primaryModel,
+                'fallback_model' => $fallbackModel,
+                'error' => $primaryException->getMessage(),
+            ]);
+
+            return retry(
+                [200, 400, 800],
+                fn () => Gemini::generativeModel($fallbackModel)->generateContent($prompt),
+                when: fn (Throwable $exception): bool => $this->shouldRetryGemini($exception),
             );
         }
     }

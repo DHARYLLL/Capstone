@@ -1196,7 +1196,12 @@
 
                 const payload = await response.json();
 
-                if (!response.ok) {
+                const isDegradedResponse = response.status === 503
+                    && payload
+                    && payload.degraded === true
+                    && Boolean(payload.response);
+
+                if (!response.ok && !isDegradedResponse) {
                     throw new Error(payload.message || 'Server error');
                 }
 
@@ -1235,7 +1240,9 @@
                     highestRenderedMessageId = Math.max(highestRenderedMessageId, Number(payload.message_id) || 0);
                     lastKnownSessionStatus = 'bot_active';
                     handleSessionStatusChange('bot_active');
-                    chatStatus.textContent = 'Response generated.';
+                    chatStatus.textContent = isDegradedResponse
+                        ? 'AI is currently unavailable. You can connect with staff below.'
+                        : 'Response generated.';
                 }
             } catch (error) {
                 console.error('Chat submit error:', error);

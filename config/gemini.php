@@ -38,4 +38,8 @@ return [
     'request_timeout' => env('GEMINI_REQUEST_TIMEOUT', 30),
 
     'connect_timeout' => env('GEMINI_CONNECT_TIMEOUT', 10),
+
+    'model' => env('GEMINI_MODEL', 'gemini-3.6-flash'),
+
+    'fallback_model' => env('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash'),
 ];
