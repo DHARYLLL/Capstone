@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only unauthenticated widget mutations are exempt. Administrative routes remain protected.
         $middleware->validateCsrfTokens(except: [
             'chat/*/ask',
+            'chat/*/typing',
             'chat/feedback',
             'api/chatbot/cancel-handoff',
         ]);
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $isJsonEndpoint = static fn (Request $request): bool => $request->is('chat/*/ask')
+            || $request->is('chat/*/typing')
             || $request->is('chat/feedback')
             || $request->is('get-messages/*')
             || $request->is('api/chatbot/*')
