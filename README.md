@@ -55,10 +55,6 @@ composer run dev
 ### 6. Sign In
 Visit: `http://127.0.0.1:8000`
 
-Default seeded credentials:
-- **Admin**: `admin@dariv.com` | Password: `password`
-- **Lead Operator**: `mae.s@dariv.com` | Password: `password`
-
 ---
 
 ## 📚 Complete Project Documentation
