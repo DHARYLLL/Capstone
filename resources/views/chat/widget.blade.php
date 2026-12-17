@@ -1327,7 +1327,13 @@
                     highestRenderedMessageId = Math.max(highestRenderedMessageId, Number(customerMessageId) || 0);
                 }
 
-                if (isHumanHandoffStatus(payload.status)) {
+                if (payload.status === 'session_unavailable' || payload.status === 'session_closed') {
+                    localStorage.removeItem(sessionStorageKey);
+                    activeSessionId = null;
+                    lastKnownSessionStatus = 'bot_active';
+                    appendSystemBubble(payload.message || 'Previous chat session ended. Please send your message again to start a new chat.');
+                    chatStatus.textContent = 'Session reset. Ready for a new message.';
+                } else if (isHumanHandoffStatus(payload.status)) {
                     lastKnownSessionStatus = payload.status;
                     handoffRequestedAt = Date.now();
                     handleSessionStatusChange(payload.status, payload);
@@ -1340,7 +1346,7 @@
                     chatStatus.textContent = 'Your message was sent to staff.';
                 } else {
                     appendBubble(
-                        payload.response ?? 'No response was returned.',
+                        payload.response ?? payload.message ?? 'No response was returned.',
                         false,
                         'bot',
                         payload.message_id,
