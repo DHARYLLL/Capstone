@@ -91,6 +91,8 @@ class ProcessPdfIngestion implements ShouldQueue
             $quotaService->assertCanAcceptUpload(
                 (int) $businessUnit->company_id,
                 $stagedDocument ? 0 : (int) Storage::disk($this->storageDisk)->size($this->storedPath),
+                $businessUnit->id,
+                $this->ingestionMode === 'overwrite',
             );
 
             $totalPages = 0;

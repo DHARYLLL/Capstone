@@ -844,7 +844,56 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
     }
 
+    function resetTrainingPanels() {
+        trainingProgressPanel?.classList.remove('hidden');
+        trainingSuccessPanel?.classList.add('hidden');
+        trainingErrorPanel?.classList.add('hidden');
+    }
+
+    async function parseJsonResponse(res, fallbackMessage) {
+        if (res.redirected && res.url.includes('/login')) {
+            throw new Error('Your session has expired. Please sign in again.');
+        }
+
+        const statusLabel = res.statusText ? `HTTP ${res.status} ${res.statusText}` : `HTTP ${res.status}`;
+        const statusFallbackMessage = () => {
+            if (res.status === 413) {
+                return `The uploaded file exceeds the server upload size limit (${statusLabel}).`;
+            }
+            if (res.status === 419) {
+                return `Your session token expired. Please refresh the page and try again (${statusLabel}).`;
+            }
+            return `${fallbackMessage} (${statusLabel})`;
+        };
+
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        const isJson = contentType.includes('application/json') || contentType.includes('+json');
+
+        if (!isJson) {
+            throw new Error(statusFallbackMessage());
+        }
+
+        let payload;
+        try {
+            payload = await res.json();
+        } catch (err) {
+            throw new Error(statusFallbackMessage(), { cause: err });
+        }
+
+        if (!res.ok || payload?.success === false) {
+            const firstValidationError = payload?.errors && typeof payload.errors === 'object'
+                ? Object.values(payload.errors).flat().find(Boolean)
+                : null;
+            const detail = firstValidationError || payload?.message;
+            throw new Error(detail ? `${detail} (${statusLabel})` : statusFallbackMessage());
+        }
+
+        return payload;
+    }
+
     function openModal() {
+        resetTrainingPanels();
+        if (modalConfirm) modalConfirm.disabled = false;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         setModalStep(1);
@@ -862,11 +911,21 @@ document.addEventListener('DOMContentLoaded', () => {
     successClose?.addEventListener('click', () => { closeModal(); window.location.reload(); });
     wizardNext1?.addEventListener('click', () => setModalStep(2));
     wizardBack2?.addEventListener('click', () => setModalStep(1));
+    trainingRetryBtn?.addEventListener('click', () => {
+        const editedText = confirmEditBox ? confirmEditBox.value : undefined;
+        resetTrainingPanels();
+        if (modalConfirm) modalConfirm.disabled = false;
+        setModalStep(2);
+        if (confirmEditBox && editedText !== undefined) {
+            confirmEditBox.value = editedText;
+        }
+    });
 
     // Confirm & Train
     modalConfirm?.addEventListener('click', async () => {
         if (!currentFile) return;
         modalConfirm.disabled = true;
+        resetTrainingPanels();
         setModalStep(3);
 
         try {
@@ -880,8 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData,
             });
-            const payload = await res.json();
-            if (!res.ok || !payload.success) throw new Error(payload.message || 'Upload failed.');
+            const payload = await parseJsonResponse(res, 'Upload failed.');
 
             const stagedId = payload.data.id;
             const approveUrl = approveUrlTemplate.replace('__ID__', encodeURIComponent(stagedId));
@@ -889,8 +947,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
             });
-            const approvePayload = await approveRes.json();
-            if (!approveRes.ok || !approvePayload.success) throw new Error(approvePayload.message || 'Approval failed.');
+            await parseJsonResponse(approveRes, 'Approval failed.');
 
             trainingProgressPanel.classList.add('hidden');
             trainingSuccessPanel.classList.remove('hidden');
@@ -942,11 +999,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch(storeUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ content, business_unit_id: buId })
             });
-            const d = await res.json();
-            if (!res.ok || !d.success) throw new Error(d.message || 'Failed to save.');
+            await parseJsonResponse(res, 'Failed to save.');
             window.location.reload();
         } catch (e) {
             addError.textContent = e.message;
@@ -994,11 +1050,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = updateUrlTemplate.replace('__ID__', encodeURIComponent(id));
             const res = await fetch(url, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ content })
             });
-            const d = await res.json();
-            if (!res.ok || !d.success) throw new Error(d.message || 'Update failed.');
+            await parseJsonResponse(res, 'Update failed.');
             window.location.reload();
         } catch (e) {
             editError.textContent = e.message;
@@ -1015,12 +1070,12 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await fetch(url, {
                     method: 'DELETE',
-                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' }
                 });
-                const d = await res.json();
-                if (res.ok && d.success) window.location.reload();
+                await parseJsonResponse(res, 'Could not delete chunk.');
+                window.location.reload();
             } catch (e) {
-                alert('Could not delete chunk.');
+                alert(e.message || 'Could not delete chunk.');
             }
         });
     });

@@ -11,18 +11,33 @@ use Illuminate\Support\Facades\DB;
 
 class OrganizationQuotaService
 {
-    public function assertCanAcceptUpload(int $companyId, int $newFileSize): void
-    {
-        $this->checkUploadQuota($companyId, $newFileSize);
+    public function assertCanAcceptUpload(
+        int $companyId,
+        int $newFileSize,
+        ?int $businessUnitId = null,
+        bool $overwrite = false,
+    ): void {
+        $this->checkUploadQuota($companyId, $newFileSize, $businessUnitId, $overwrite);
     }
 
     /**
      * Run a storage-mutating operation while holding the company quota lock.
      */
-    public function withinUploadQuota(int $companyId, int $newFileSize, Closure $operation): mixed
-    {
-        return DB::transaction(function () use ($companyId, $newFileSize, $operation): mixed {
-            $this->checkUploadQuota($companyId, $newFileSize, true);
+    public function withinUploadQuota(
+        int $companyId,
+        int $newFileSize,
+        Closure $operation,
+        ?int $businessUnitId = null,
+        bool $overwrite = false,
+    ): mixed {
+        return DB::transaction(function () use (
+            $companyId,
+            $newFileSize,
+            $operation,
+            $businessUnitId,
+            $overwrite,
+        ): mixed {
+            $this->checkUploadQuota($companyId, $newFileSize, $businessUnitId, $overwrite, true);
 
             return $operation();
         });
@@ -51,8 +66,13 @@ class OrganizationQuotaService
         });
     }
 
-    private function checkUploadQuota(int $companyId, int $newFileSize, bool $locked = false): void
-    {
+    private function checkUploadQuota(
+        int $companyId,
+        int $newFileSize,
+        ?int $businessUnitId = null,
+        bool $overwrite = false,
+        bool $locked = false,
+    ): void {
         $companyQuery = Company::query()->whereKey($companyId);
         $company = ($locked ? $companyQuery->lockForUpdate() : $companyQuery)->firstOrFail();
         $usage = $this->usage($companyId);
@@ -63,7 +83,16 @@ class OrganizationQuotaService
             ]);
         }
 
-        if ($usage['vector_chunks'] >= (int) $company->vector_chunk_quota) {
+        $existingChunksBeingReplaced = 0;
+
+        if ($overwrite && $businessUnitId !== null) {
+            $existingChunksBeingReplaced = BusinessKnowledge::query()
+                ->where('company_id', $companyId)
+                ->where('business_unit_id', $businessUnitId)
+                ->count();
+        }
+
+        if ($usage['vector_chunks'] - $existingChunksBeingReplaced >= (int) $company->vector_chunk_quota) {
             throw ValidationException::withMessages([
                 'file' => 'Organization vector chunk quota has been reached.',
             ]);

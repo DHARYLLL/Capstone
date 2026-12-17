@@ -160,7 +160,12 @@ class AdminController extends Controller
             ? BusinessUnit::query()->where('company_id', $companyId)->findOrFail($validated['business_unit_id'])
             : BusinessUnit::query()->where('company_id', $companyId)->firstOrFail();
         $file = $request->file('file');
-        $this->quotaService->assertCanAcceptUpload($companyId, (int) $file->getSize());
+        $this->quotaService->assertCanAcceptUpload(
+            $companyId,
+            (int) $file->getSize(),
+            $businessUnit->id,
+            $ingestionMode === 'overwrite',
+        );
         $storedPath = $file->storeAs(
             'knowledge-ingestions',
             Str::uuid()->toString().'.'.$file->getClientOriginalExtension(),
@@ -209,6 +214,8 @@ class AdminController extends Controller
         $this->quotaService->assertCanAcceptUpload(
             $this->currentCompanyId($request),
             0,
+            $stagedDocument->business_unit_id,
+            $stagedDocument->ingestion_mode === 'overwrite',
         );
 
         $stagedDocument->update(['status' => 'processing']);
@@ -363,27 +370,29 @@ class AdminController extends Controller
         $ingestionMode = $validated['ingestion_mode'] ?? 'append';
 
         $uploadedFile = $request->file('pdf');
-    $stagedDocument = $this->quotaService->withinUploadQuota(
-        $companyId,
-        (int) $uploadedFile->getSize(),
-        function () use ($uploadedFile, $businessUnit, $ingestionMode): StagedKnowledgeDocument {
-            $storedPath = $uploadedFile->storeAs(
-                'pdf-ingestions',
-                Str::uuid()->toString().'.pdf',
-                'local',
-            );
+        $stagedDocument = $this->quotaService->withinUploadQuota(
+            $companyId,
+            (int) $uploadedFile->getSize(),
+            function () use ($uploadedFile, $businessUnit, $ingestionMode): StagedKnowledgeDocument {
+                $storedPath = $uploadedFile->storeAs(
+                    'pdf-ingestions',
+                    Str::uuid()->toString().'.pdf',
+                    'local',
+                );
 
-            return StagedKnowledgeDocument::query()->create([
-                'business_unit_id' => $businessUnit->id,
-                'original_name' => $uploadedFile->getClientOriginalName(),
-                'mime_type' => $uploadedFile->getClientMimeType() ?: $uploadedFile->getMimeType(),
-                'file_size' => $uploadedFile->getSize(),
-                'stored_path' => $storedPath,
-                'ingestion_mode' => $ingestionMode,
-                'status' => 'processing',
-            ]);
-        },
-    );
+                return StagedKnowledgeDocument::query()->create([
+                    'business_unit_id' => $businessUnit->id,
+                    'original_name' => $uploadedFile->getClientOriginalName(),
+                    'mime_type' => $uploadedFile->getClientMimeType() ?: $uploadedFile->getMimeType(),
+                    'file_size' => $uploadedFile->getSize(),
+                    'stored_path' => $storedPath,
+                    'ingestion_mode' => $ingestionMode,
+                    'status' => 'processing',
+                ]);
+            },
+            $businessUnit->id,
+            $ingestionMode === 'overwrite',
+        );
 
         ActivityLog::record(Auth::id(), 'Uploaded', 'Done', $uploadedFile->getClientOriginalName(), $businessUnit->name);
 
