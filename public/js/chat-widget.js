@@ -48,23 +48,23 @@
             .capstone-iframe-wrapper {
                 position: absolute;
                 right: 0;
-                bottom: 68px;
-                width: 380px;
-                height: 560px;
-                max-height: 80vh;
-                border-radius: 16px;
+                bottom: 70px;
+                width: 390px;
+                height: 580px;
+                max-height: 82vh;
+                border-radius: 18px;
                 overflow: hidden;
-                box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
-                background: #FFFFFF;
-                border: 1px solid #E2E8F0;
-                transform: translateY(12px) scale(0.98);
+                box-shadow: 0 24px 60px rgba(10, 13, 17, 0.28), 0 4px 16px rgba(10, 13, 17, 0.12);
+                background: #0E1117;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                transform: translateY(14px) scale(0.97);
                 opacity: 0;
+                visibility: hidden;
                 pointer-events: none;
-                transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-                display: none;
+                transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s;
             }
             .capstone-iframe-wrapper.active {
-                display: block;
+                visibility: visible;
                 opacity: 1;
                 pointer-events: auto;
                 transform: translateY(0) scale(1);
@@ -74,12 +74,12 @@
                 height: 56px;
                 border: 0;
                 border-radius: 50%;
-                background: #D8210B;
+                background: linear-gradient(135deg, #E8312B 0%, #C4211C 100%);
                 color: #FFFFFF;
                 font-size: 24px;
                 cursor: pointer;
-                box-shadow: 0 10px 24px rgba(216, 33, 11, 0.28);
-                transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+                box-shadow: 0 12px 28px rgba(216, 33, 11, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+                transition: background 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -87,9 +87,9 @@
                 -webkit-tap-highlight-color: transparent;
             }
             .capstone-launcher-btn:hover {
-                background: #B91C1C;
-                transform: translateY(-1px) scale(1.04);
-                box-shadow: 0 14px 28px rgba(185, 28, 28, 0.34);
+                background: linear-gradient(135deg, #D8210B 0%, #B91C1C 100%);
+                transform: translateY(-2px) scale(1.04);
+                box-shadow: 0 16px 32px rgba(185, 28, 28, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
             }
             .capstone-launcher-btn.is-open {
                 transform: scale(1.02);
