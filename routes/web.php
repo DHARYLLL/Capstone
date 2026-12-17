@@ -94,6 +94,9 @@ Route::controller(AuthController::class)->group(function (): void {
 
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// ── Public Legal & Privacy Page ──
+Route::view('/legal', 'legal.index')->name('legal');
+
 
 // ── Admin panel (Protected Single-Company Console) ──────────────────────────────────────────────
 Route::prefix('admin')

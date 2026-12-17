@@ -379,9 +379,9 @@
                     </svg>
                     <p>
                         By signing in you agree to our
-                        <a href="#" class="font-medium text-[var(--text-sub)] underline underline-offset-2 hover:text-[var(--brand-red)] transition-colors">Terms</a>
+                        <a href="{{ route('legal') }}#terms" class="font-medium text-[var(--text-sub)] underline underline-offset-2 hover:text-[var(--brand-red)] transition-colors">Terms</a>
                         and
-                        <a href="#" class="font-medium text-[var(--text-sub)] underline underline-offset-2 hover:text-[var(--brand-red)] transition-colors">Privacy Notice</a>.
+                        <a href="{{ route('legal') }}#privacy" class="font-medium text-[var(--text-sub)] underline underline-offset-2 hover:text-[var(--brand-red)] transition-colors">Privacy Notice</a>.
                     </p>
                 </div>
 
