@@ -12,7 +12,101 @@
         const companyKey = scriptEl?.getAttribute('data-company-key')
             || scriptEl?.getAttribute('data-business')
             || '';
+        const explicitColor = scriptEl?.getAttribute('data-color') || '';
+        const explicitTheme = (scriptEl?.getAttribute('data-theme') || 'auto').toLowerCase();
         const storageKey = 'capstone_chat_user_id';
+
+        function parseColorToRgb(colorStr) {
+            if (!colorStr || typeof colorStr !== 'string') return null;
+            const probe = document.createElement('span');
+            probe.style.color = '';
+            probe.style.color = colorStr.trim();
+            if (!probe.style.color) return null;
+            probe.style.display = 'none';
+            document.body.appendChild(probe);
+            const computed = getComputedStyle(probe).color;
+            probe.remove();
+            const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
+            if (!match) return null;
+            const alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
+            return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: alpha };
+        }
+
+        function rgbToHex(rgb) {
+            const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+            return `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`;
+        }
+
+        function relativeLuminance(rgb) {
+            const chan = (v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * chan(rgb.r) + 0.7152 * chan(rgb.g) + 0.0722 * chan(rgb.b);
+        }
+
+        function isUsableAccent(rgb) {
+            if (!rgb || rgb.a < 0.35) return false;
+            const spread = Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
+            return spread >= 22; // Skip white, black, and neutral grays
+        }
+
+        function detectHostTheme() {
+            if (explicitTheme === 'light' || explicitTheme === 'dark') return explicitTheme;
+            for (const el of [document.body, document.documentElement]) {
+                if (!el) continue;
+                const bg = parseColorToRgb(getComputedStyle(el).backgroundColor);
+                if (bg && bg.a >= 0.2) {
+                    return relativeLuminance(bg) < 0.35 ? 'dark' : 'light';
+                }
+            }
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function detectHostAccent() {
+            // 1. Explicit data-color attribute
+            const fromAttr = parseColorToRgb(explicitColor);
+            if (fromAttr && fromAttr.a >= 0.35) return fromAttr;
+
+            // 2. <meta name="theme-color">
+            const metaTheme = document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
+            const fromMeta = parseColorToRgb(metaTheme);
+            if (isUsableAccent(fromMeta)) return fromMeta;
+
+            // 3. Common CSS custom properties
+            const rootStyles = getComputedStyle(document.documentElement);
+            for (const varName of ['--primary', '--brand-primary', '--brand', '--accent', '--color-primary', '--brand-red']) {
+                const val = rootStyles.getPropertyValue(varName);
+                const parsed = parseColorToRgb(val);
+                if (isUsableAccent(parsed)) return parsed;
+            }
+
+            // 4. Primary button or link color on the host page
+            const candidates = document.querySelectorAll('button, [type="submit"], a[class*="btn"], a');
+            for (let i = 0; i < Math.min(candidates.length, 30); i++) {
+                const el = candidates[i];
+                if (el.closest('#capstone-chat-widget-root')) continue;
+                const cs = getComputedStyle(el);
+                const bg = parseColorToRgb(cs.backgroundColor);
+                if (isUsableAccent(bg)) return bg;
+            }
+            for (let i = 0; i < Math.min(candidates.length, 20); i++) {
+                const el = candidates[i];
+                if (el.tagName !== 'A' || el.closest('#capstone-chat-widget-root')) continue;
+                const fg = parseColorToRgb(getComputedStyle(el).color);
+                if (isUsableAccent(fg)) return fg;
+            }
+
+            // 5. Fallback to Project RED crimson
+            return { r: 216, g: 33, b: 11, a: 1 };
+        }
+
+        const hostTheme = detectHostTheme();
+        const accentRgb = detectHostAccent();
+        const accentHex = rgbToHex(accentRgb);
+        const accentHoverHex = rgbToHex({ r: accentRgb.r * 0.84, g: accentRgb.g * 0.84, b: accentRgb.b * 0.84 });
+        const accentFg = relativeLuminance(accentRgb) > 0.45 ? '#0F172A' : '#FFFFFF';
+        const accentShadow = `rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, 0.34)`;
 
         let localUserId = localStorage.getItem(storageKey);
         if (!localUserId) {
@@ -74,11 +168,11 @@
                 height: 56px;
                 border: 0;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #E8312B 0%, #C4211C 100%);
-                color: #FFFFFF;
+                background: var(--capstone-accent, #D8210B);
+                color: var(--capstone-accent-fg, #FFFFFF);
                 font-size: 24px;
                 cursor: pointer;
-                box-shadow: 0 12px 28px rgba(216, 33, 11, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+                box-shadow: 0 12px 28px var(--capstone-accent-shadow, rgba(216, 33, 11, 0.35)), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
                 transition: background 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
                 display: flex;
                 align-items: center;
@@ -87,9 +181,9 @@
                 -webkit-tap-highlight-color: transparent;
             }
             .capstone-launcher-btn:hover {
-                background: linear-gradient(135deg, #D8210B 0%, #B91C1C 100%);
+                background: var(--capstone-accent-hover, #B91C1C);
                 transform: translateY(-2px) scale(1.04);
-                box-shadow: 0 16px 32px rgba(185, 28, 28, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+                box-shadow: 0 16px 32px var(--capstone-accent-shadow, rgba(185, 28, 28, 0.42)), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
             }
             .capstone-launcher-btn.is-open {
                 transform: scale(1.02);
@@ -147,6 +241,10 @@
 
         const widgetRoot = document.createElement('div');
         widgetRoot.id = 'capstone-chat-widget-root';
+        widgetRoot.style.setProperty('--capstone-accent', accentHex);
+        widgetRoot.style.setProperty('--capstone-accent-hover', accentHoverHex);
+        widgetRoot.style.setProperty('--capstone-accent-fg', accentFg);
+        widgetRoot.style.setProperty('--capstone-accent-shadow', accentShadow);
 
         const iframeWrapper = document.createElement('div');
         iframeWrapper.className = 'capstone-iframe-wrapper';
@@ -196,7 +294,7 @@
             }
 
             if (!iframeLoaded) {
-                iframe.src = `${baseUrl}/chat/widget?api_key=${encodeURIComponent(companyKey)}&user_id=${encodeURIComponent(localUserId)}`;
+                iframe.src = `${baseUrl}/chat/widget?api_key=${encodeURIComponent(companyKey)}&user_id=${encodeURIComponent(localUserId)}&accent=${encodeURIComponent(accentHex)}&theme=${encodeURIComponent(hostTheme)}`;
                 iframeLoaded = true;
             }
 

@@ -9,17 +9,40 @@
     <script>
         (function () {
             var KEY = 'project_red_widget_theme';
+            var params = new URLSearchParams(window.location.search);
+            var urlTheme = params.get('theme');
+            var urlAccent = params.get('accent');
+
             function applyTheme(t) {
                 var norm = t === 'dark' ? 'dark' : 'light';
                 document.documentElement.setAttribute('data-theme', norm);
                 document.documentElement.classList.toggle('dark', norm === 'dark');
                 return norm;
             }
+
             try {
-                applyTheme(localStorage.getItem(KEY) || 'light');
+                var storedTheme = localStorage.getItem(KEY);
+                applyTheme(storedTheme || (urlTheme === 'dark' ? 'dark' : 'light'));
             } catch (e) {
-                applyTheme('light');
+                applyTheme(urlTheme === 'dark' ? 'dark' : 'light');
             }
+
+            if (urlAccent && /^#[0-9a-f]{6}$/i.test(urlAccent.trim())) {
+                var hex = urlAccent.trim();
+                var r = parseInt(hex.slice(1, 3), 16);
+                var g = parseInt(hex.slice(3, 5), 16);
+                var b = parseInt(hex.slice(5, 7), 16);
+                var toHex = function (n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'); };
+                var hoverHex = '#' + toHex(r * 0.84) + toHex(g * 0.84) + toHex(b * 0.84);
+                var chan = function (v) { var s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+                var lum = 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b);
+                var rootStyle = document.documentElement.style;
+                rootStyle.setProperty('--w-accent', hex);
+                rootStyle.setProperty('--w-accent-hover', hoverHex);
+                rootStyle.setProperty('--w-accent-fg', lum > 0.45 ? '#0F172A' : '#FFFFFF');
+                rootStyle.setProperty('--w-accent-soft', 'rgba(' + r + ',' + g + ',' + b + ',0.16)');
+            }
+
             window.toggleWidgetTheme = function () {
                 var curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
                 var next = applyTheme(curr === 'dark' ? 'light' : 'dark');
@@ -57,6 +80,10 @@
             --w-text-sub: #475569;
             --w-text-muted: #64748B;
             --w-code-bg: #F1F5F9;
+            --w-accent: #D8210B;
+            --w-accent-hover: #B91C1C;
+            --w-accent-fg: #FFFFFF;
+            --w-accent-soft: rgba(216, 33, 11, 0.16);
         }
 
         :root[data-theme="dark"] {
@@ -70,14 +97,18 @@
             --w-text-sub: #A3AAB5;
             --w-text-muted: #717987;
             --w-code-bg: #1F2633;
+            --w-accent: #E8312B;
+            --w-accent-hover: #C4211C;
+            --w-accent-fg: #FFFFFF;
+            --w-accent-soft: rgba(232, 49, 43, 0.18);
         }
 
         ::selection {
-            background: rgba(216, 33, 11, 0.18);
+            background: var(--w-accent-soft);
             color: var(--w-text);
         }
         input, textarea {
-            caret-color: #D8210B;
+            caret-color: var(--w-accent);
         }
         ::-webkit-scrollbar {
             width: 5px;
@@ -123,10 +154,10 @@
         }
         .chat-end .chat-bubble {
             border-bottom-right-radius: 0.375rem;
-            background: linear-gradient(135deg, #E8312B 0%, #C4211C 100%);
-            color: #FFFFFF;
+            background: var(--w-accent);
+            color: var(--w-accent-fg);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 4px 12px rgba(216, 33, 11, 0.22);
+            box-shadow: 0 4px 12px var(--w-accent-soft);
         }
 
         .chat-markdown p + p {
@@ -147,7 +178,7 @@
             margin-top: 0.25rem;
         }
         .chat-markdown a {
-            color: #E8312B;
+            color: var(--w-accent);
             text-decoration: underline;
             text-underline-offset: 2px;
         }
@@ -260,7 +291,7 @@
                     </div>
                 </div>
                 <div class="chat-bubble text-sm leading-relaxed max-w-[85%]">
-                    <div class="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E8312B]">
+                    <div class="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--w-accent)]">
                         Project RED Assistant
                     </div>
                     {{ $welcome }}
@@ -271,7 +302,7 @@
             <div id="suggestions-container" class="flex flex-wrap gap-2 pt-0.5 pl-9">
                 @foreach($suggestions as $suggestion)
                     <button type="button" onclick="handleSuggestion({{ \Illuminate\Support\Js::from($suggestion) }})"
-                            class="group inline-flex items-center gap-1.5 rounded-xl border border-[var(--w-border)] bg-[var(--w-surface)] px-3 py-1.5 text-xs font-medium text-[var(--w-text-sub)] hover:border-[#E8312B] hover:text-[#E8312B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8312B]">
+                            class="group inline-flex items-center gap-1.5 rounded-xl border border-[var(--w-border)] bg-[var(--w-surface)] px-3 py-1.5 text-xs font-medium text-[var(--w-text-sub)] hover:border-[var(--w-accent)] hover:text-[var(--w-accent)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--w-accent)]">
                         <span>{{ $suggestion }}</span>
                         <span class="text-[11px] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" aria-hidden="true">&rarr;</span>
                     </button>
@@ -285,22 +316,22 @@
             <div class="inline-flex items-center gap-2 rounded-full border border-[var(--w-border)] bg-[var(--w-surface)] px-3 py-1.5 text-xs text-[var(--w-text-muted)] shadow-xs">
                 <span class="font-medium text-[var(--w-text-sub)]">AI is thinking</span>
                 <div class="flex gap-1 items-center">
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#E8312B]"></span>
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#E8312B]"></span>
-                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[#E8312B]"></span>
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--w-accent)]"></span>
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--w-accent)]"></span>
+                    <span class="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--w-accent)]"></span>
                 </div>
             </div>
         </div>
 
         <!-- Unified Composer Footer -->
         <div class="border-t border-[var(--w-border)] bg-[var(--w-surface)] px-4 pt-3 pb-2.5">
-            <form id="chat-form" class="flex items-center gap-2 rounded-2xl border border-[var(--w-border)] bg-[var(--w-surface-alt)] p-1.5 focus-within:border-[#E8312B] focus-within:bg-[var(--w-surface)] focus-within:ring-2 focus-within:ring-[#E8312B]/15 transition-all">
+            <form id="chat-form" class="flex items-center gap-2 rounded-2xl border border-[var(--w-border)] bg-[var(--w-surface-alt)] p-1.5 focus-within:border-[var(--w-accent)] focus-within:bg-[var(--w-surface)] focus-within:ring-2 focus-within:ring-[var(--w-accent-soft)] transition-all">
                 @csrf
                 <input id="prompt" name="prompt" type="text" placeholder="Ask a question..." aria-label="Chat message" autocomplete="off"
                        class="h-9 w-full bg-transparent px-2.5 text-sm text-[var(--w-text)] placeholder:text-[var(--w-text-muted)] focus:outline-none" />
 
                 <button type="submit" aria-label="Send message"
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D8210B] text-white hover:bg-[#B91C1C] active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8210B] focus-visible:ring-offset-1">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--w-accent)] text-[var(--w-accent-fg)] hover:bg-[var(--w-accent-hover)] active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--w-accent)] focus-visible:ring-offset-1">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
                     </svg>
@@ -1040,7 +1071,7 @@
 
                 const handoffBtn = document.createElement('button');
                 handoffBtn.type = 'button';
-                handoffBtn.className = 'rounded-lg bg-[#D8210B] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#B91C1C] transition-colors';
+                handoffBtn.className = 'rounded-lg bg-[var(--w-accent)] px-3.5 py-2 text-xs font-medium text-[var(--w-accent-fg)] hover:bg-[var(--w-accent-hover)] transition-colors cursor-pointer';
                 handoffBtn.setAttribute('data-handoff-prompt', '');
                 handoffBtn.textContent = 'Connect with Human Staff';
                 handoffBtn.addEventListener('click', () => {
